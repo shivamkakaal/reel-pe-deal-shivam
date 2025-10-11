@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — Reel Pe Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__wrap">
+      <a class="logo" href="index.html"><img class="logo__img" src="photos/navbar%20logo-fotor-bg-remover-20250824205511.png" alt="Logo">Reel <span>Pe</span> Deal</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <form class="search" id="headerSearch">
+          <input type="search" placeholder="Search products" aria-label="Search" />
+          <button type="submit">🔍</button>
+        </form>
+        <a class="cart" href="checkout.html" aria-label="Cart">
+          🛒 <span class="cart__count" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1>My Profile</h1>
+
+      <div class="grid" style="grid-template-columns:1fr; gap:16px;">
+        <section class="card" id="profileOverview">
+          <div class="card__body">
+            <h3 class="title">Overview</h3>
+            <p class="muted">Your account details</p>
+            <div id="profileInfo" style="display:grid;gap:6px;margin-top:10px"></div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn" href="#edit">Edit Profile</a>
+              <button class="btn" id="logoutBtn">Logout</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="edit">
+          <div class="card__body">
+            <h3 class="title">Edit Profile</h3>
+            <form id="profileForm" class="form">
+              <div class="form__row">
+                <label for="pName">Name</label>
+                <input id="pName" type="text" required />
+              </div>
+              <div class="form__row">
+                <label for="pEmail">Email (read-only)</label>
+                <input id="pEmail" type="email" disabled />
+              </div>
+              <div class="form__row">
+                <label for="pPhone">Phone</label>
+                <input id="pPhone" type="tel" inputmode="tel" required />
+              </div>
+              <button type="submit" class="btn btn--primary">Save Changes</button>
+              <p id="profileMsg" class="muted" style="display:none"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="card" id="address">
+          <div class="card__body">
+            <h3 class="title">Address Book</h3>
+            <p class="muted">Default shipping address for faster checkout.</p>
+            <form id="profileAddressForm" class="form">
+              <div class="form__row">
+                <label for="addrLine">Address line</label>
+                <input id="addrLine" type="text" placeholder="House, street, area" required />
+              </div>
+              <div class="form__row">
+                <label for="addrCity">City</label>
+                <input id="addrCity" type="text" required />
+              </div>
+              <div class="form__row">
+                <label for="addrState">State</label>
+                <input id="addrState" type="text" required />
+              </div>
+              <div class="form__row">
+                <label for="addrZip">Pincode</label>
+                <input id="addrZip" type="text" inputmode="numeric" pattern="\d{5,6}" required />
+              </div>
+              <button type="submit" class="btn btn--primary">Save Address</button>
+              <p id="addressMsg" class="muted" style="display:none"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="card" id="security">
+          <div class="card__body">
+            <h3 class="title">Change Password</h3>
+            <form id="changePwdForm" class="form">
+              <div class="form__row">
+                <label for="curPwd">Current password</label>
+                <input id="curPwd" type="password" required />
+              </div>
+              <div class="form__row">
+                <label for="newPwd">New password</label>
+                <input id="newPwd" type="password" minlength="6" required />
+              </div>
+              <div class="form__row">
+                <label for="newPwd2">Confirm new password</label>
+                <input id="newPwd2" type="password" minlength="6" required />
+              </div>
+              <button type="submit" class="btn btn--primary">Update Password</button>
+              <p id="pwdMsg" class="muted" style="display:none"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="card" id="orders">
+          <div class="card__body">
+            <h3 class="title">My Orders</h3>
+            <div id="ordersWrap" class="cart__items"></div>
+            <p id="ordersEmpty" class="muted" style="display:none">No orders yet. Start from the <a href="shop.html">Shop</a>.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__wrap">
+      <div class="footer__links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#" id="privacyLink">Privacy Policy</a>
+      </div>
+      <div class="footer__pay">
+        <a class="pay" href="#">Link 1</a>
+        <a class="pay" href="#">Link 2</a>
+        <a class="pay" href="#">Link 3</a>
+        <a class="pay" href="#">Link 4</a>
+      </div>
+      <div class="footer__copy">© 2025 Reel Pe Deal</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      RPD.initHeader();
+      RPD.initProfile && RPD.initProfile();
+    });
+  </script>
+</body>
+</html>

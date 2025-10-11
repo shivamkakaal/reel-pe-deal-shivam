@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart & Checkout — Reel Pe Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__wrap">
+      <a class="logo" href="index.html"><img class="logo__img" src="photos/navbar%20logo-fotor-bg-remover-20250824205511.png" alt="Logo">Reel <span>Pe</span> Deal</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <form class="search" id="headerSearch">
+          <input type="search" placeholder="Search products" aria-label="Search" />
+          <button type="submit">🔍</button>
+        </form>
+        <a class="cart" href="checkout.html" aria-label="Cart">
+          🛒 <span class="cart__count" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1>Your Cart</h1>
+      <div id="cartItems" class="cart__items"></div>
+      <div class="cart__summary">
+        <div class="cart__line"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+        <div class="cart__line"><span>Shipping</span><span>₹0</span></div>
+        <div class="cart__line total"><span>Total</span><span id="total">₹0</span></div>
+
+        <div class="checkout__addr">
+          <h3 style="margin:.4rem 0 0.2rem">Delivery Address</h3>
+          <div class="addr__grid">
+            <label>
+              <span>Address</span>
+              <input id="coAddrLine" type="text" placeholder="House no, street, area" required />
+            </label>
+            <label>
+              <span>Landmark</span>
+              <input id="coAddrLandmark" type="text" placeholder="Nearby landmark" required />
+            </label>
+            <label>
+              <span>Locality / City</span>
+              <input id="coAddrLocality" type="text" placeholder="Locality or city" required />
+            </label>
+            <label>
+              <span>State</span>
+              <input id="coAddrState" type="text" placeholder="State (optional)" />
+            </label>
+            <label>
+              <span>Pincode</span>
+              <input id="coAddrZip" type="tel" inputmode="numeric" pattern="\d{6}" placeholder="6-digit pincode" required />
+            </label>
+            <label>
+              <span>Alternate Phone</span>
+              <input id="coAltPhone" type="tel" inputmode="numeric" pattern="\d{10}" placeholder="10-digit alt phone (optional)" />
+            </label>
+          </div>
+          <small class="muted">All fields are required to place the order.</small>
+        </div>
+
+        <button id="checkoutBtn" class="btn btn--primary">Proceed to Checkout</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__wrap">
+      <div class="footer__links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#" id="privacyLink">Privacy Policy</a>
+      </div>
+      <div class="footer__pay">
+        <a class="pay" href="#">Link 1</a>
+        <a class="pay" href="#">Link 2</a>
+        <a class="pay" href="#">Link 3</a>
+        <a class="pay" href="#">Link 4</a>
+      </div>
+      <div class="footer__copy">© 2025 Reel Pe Deal</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      RPD.initHeader();
+      RPD.renderCart();
+    });
+  </script>
+</body>
+</html>

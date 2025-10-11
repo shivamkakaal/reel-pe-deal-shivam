@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Reel Pe Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__wrap">
+      <a class="logo" href="index.html"><img class="logo__img" src="photos/navbar%20logo-fotor-bg-remover-20250824205511.png" alt="Logo">Reel <span>Pe</span> Deal</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html" class="active">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <form class="search" id="headerSearch">
+          <input type="search" placeholder="Search products" aria-label="Search" />
+          <button type="submit">🔍</button>
+        </form>
+        <a class="cart" href="checkout.html" aria-label="Cart">
+          🛒 <span class="cart__count" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container narrow">
+      <h1>About Reel Pe Deal</h1>
+      <p>We bring you the hottest viral products at unbeatable prices. Our mission is to make trending items accessible for everyone! From gadgets to cute gifts and kitchen hacks, we curate items that the internet is buzzing about so you can snag them before they sell out.</p>
+      <p>We’re a small, passionate team that lives online—constantly discovering, testing, and shortlisting the coolest finds so you don’t have to. Thanks for shopping small and smart!</p>
+      <a href="shop.html" class="btn btn--primary">Browse the Shop</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__wrap">
+      <div class="footer__links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#" id="privacyLink">Privacy Policy</a>
+      </div>
+      <div class="footer__pay">
+        <a class="pay" href="#">Link 1</a>
+        <a class="pay" href="#">Link 2</a>
+        <a class="pay" href="#">Link 3</a>
+        <a class="pay" href="#">Link 4</a>
+      </div>
+      <div class="footer__copy">© 2025 Reel Pe Deal</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      RPD.initHeader();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Reel Pe Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__wrap">
+      <a class="logo" href="index.html"><img class="logo__img" src="photos/navbar%20logo-fotor-bg-remover-20250824205511.png" alt="Logo">Reel <span>Pe</span> Deal</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav" id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <form class="search" id="headerSearch">
+          <input type="search" placeholder="Search products" aria-label="Search" />
+          <button type="submit">🔍</button>
+        </form>
+        <a class="cart" href="checkout.html" aria-label="Cart">
+          🛒 <span class="cart__count" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section contact">
+    <div class="container narrow">
+      <h1>Contact Us</h1>
+      <p>We'd love to hear from you. Fill out the form and we'll get back soon.</p>
+      <form class="form" id="contactForm" action="https://formspree.io/f/mdklnvep" method="POST">
+        <input type="hidden" name="source" value="contact" />
+        <div class="form__row">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required />
+        </div>
+        <div class="form__row">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required />
+        </div>
+        <div class="form__row">
+          <label for="phone">Mobile Number</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" pattern="^\+?\d{10,14}$" placeholder="e.g. +919876543210 or 10–14 digits" required />
+        </div>
+        <div class="form__row">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary">Send</button>
+      </form>
+      <div class="contact__social">
+        <a class="social" href="https://www.instagram.com/reel_pa_deal?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">Instagram</a>
+        <a class="social" href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
+        <a class="social" href="https://www.youtube.com/channel/UCP0fQIplvG5mpcb4USX7AWQ" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__wrap">
+      <div class="footer__links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#" id="privacyLink">Privacy Policy</a>
+      </div>
+      <div class="footer__pay">
+        <a class="pay" href="#">Link 1</a>
+        <a class="pay" href="#">Link 2</a>
+        <a class="pay" href="#">Link 3</a>
+        <a class="pay" href="#">Link 4</a>
+      </div>
+      <div class="footer__copy">© 2025 Reel Pe Deal</div>
+    </div>
+  </footer>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      RPD.initHeader();
+      RPD.initContact();
+    });
+  </script>
+</body>
+</html>

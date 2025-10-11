@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+
+# Node
+node_modules/
+.npm/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs (none expected for pure static)
+dist/
+build/
+
+# Env files
+.env*
+
+# Local Netlify folder
+.netlify

@@ -1,0 +1,37 @@
+# Netlify configuration for a static site
+[build]
+  publish = "."
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
+
+# Optional: Handle SPA-style fallback (not needed for multi-page sites)
+# [[redirects]]
+#   from = "/*"
+#   to = "/index.html"
+#   status = 200
+
+# Clean path for Admin
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 301
+
+# Protect admin with Basic Auth (change credentials before deploying)
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    Basic-Auth = "admin:admin123"
+
+# Clean API routes -> Netlify Functions
+[[redirects]]
+  from = "/api/products"
+  to = "/.netlify/functions/products"
+  status = 200
+
+[[redirects]]
+  from = "/api/categories"
+  to = "/.netlify/functions/categories"
+  status = 200
+

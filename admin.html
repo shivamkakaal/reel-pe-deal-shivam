@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Reel Pe Deal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <style>
+    .admin{padding:20px}
+    .admin h1{margin-bottom:10px}
+    .admin__gate{max-width:420px;margin:40px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px}
+    .tabs.admin-tabs{margin:12px 0 16px}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+    th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:.95rem}
+    th{background:#f9fafb}
+    .table-actions{display:flex;gap:6px}
+    .row{display:grid;gap:8px;margin-bottom:8px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;border:1px solid #e5e7eb;background:#f3f4f6}
+    /* Toasts */
+    .toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:1000}
+    .toast{background:#111;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:.98;transform:translateY(16px);animation:toast-in .18s ease forwards}
+    .toast.success{background:#16a34a}
+    .toast.info{background:#2563eb}
+    .toast.warning{background:#d97706}
+    .toast.error{background:#dc2626}
+    @keyframes toast-in{to{transform:translateY(0);}}
+    @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  </style>
+</head>
+<body>
+  <main class="admin container">
+    <h1>Admin Panel — Reel Pe Deal</h1>
+    <div id="adminGate" class="admin__gate">
+      <h3>Login</h3>
+      <form id="adminLogin" class="form">
+        <div class="form__row">
+          <label for="admUser">User ID</label>
+          <input id="admUser" type="text" placeholder="Enter admin user id" required />
+        </div>
+        <div class="form__row">
+          <label for="admPass">Password</label>
+          <input id="admPass" type="password" placeholder="Enter admin password" required />
+        </div>
+        <button class="btn btn--primary" type="submit">Enter</button>
+        <p id="admErr" class="muted" style="color:#ef4444;display:none;margin:6px 0 0"></p>
+        <p class="muted">Demo credentials — User: admin, Pass: admin123</p>
+      </form>
+    </div>
+
+    <section id="adminApp" style="display:none">
+      <div class="row" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:6px 0 12px">
+        <button class="btn" id="goHome">Go to Home</button>
+        <button class="btn" id="goShop">Go to Shop</button>
+        <button class="btn" id="viewSite" onclick="window.open('index.html','_blank')">Open Site in New Tab</button>
+        <button class="btn" id="admLogout">Logout</button>
+      </div>
+      <div class="tabs admin-tabs">
+        <button class="tab active" data-tab="products">Products</button>
+        <button class="tab" data-tab="categories">Categories</button>
+        <button class="tab" data-tab="leads">Leads</button>
+        <button class="tab" data-tab="orders">Orders</button>
+      </div>
+
+      <div id="tab-products" style="position:relative;"><div id="productsLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div><p style="color:#6b7280;margin:0;">Loading products...</p></div>
+        <h2>Products</h2>
+        <form id="prodForm" class="form">
+          <input id="p_id" type="hidden" />
+          <input id="p_img" type="hidden" />
+          <div class="grid-2">
+            <div class="row">
+              <label>Name</label>
+              <input id="p_name" required />
+            </div>
+            <div class="row">
+              <label>MRP (₹)</label>
+              <input id="p_mrp" type="number" min="0" placeholder="e.g., 1999" />
+            </div>
+            <div class="row">
+              <label>Discounted Price (₹)</label>
+              <input id="p_price" type="number" min="0" required placeholder="e.g., 1499" />
+            </div>
+            <div class="row">
+              <label>Category</label>
+              <input id="p_cat" list="catlist" required />
+              <datalist id="catlist">
+                <option>Trending Gadgets</option>
+                <option>Cute & Funny</option>
+                <option>Home & Kitchen Hacks</option>
+              </datalist>
+            </div>
+            <div class="row">
+              <label>Rating (1-5)</label>
+              <input id="p_rating" type="number" min="1" max="5" step="1" placeholder="e.g., 4" />
+            </div>
+            <div class="row">
+              <label>Reviews Count</label>
+              <input id="p_reviews" type="number" min="0" step="1" placeholder="e.g., 120" />
+            </div>
+            <div class="row">
+              <label>Product URL (optional)</label>
+              <input id="p_url" type="url" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="row">
+            <label>Upload Image</label>
+            <input id="p_img_file" type="file" accept="image/*" />
+            <div class="muted" style="font-size:.85rem">The image will be stored as a Data URL for this product.</div>
+            <img id="p_img_preview" alt="Preview" style="max-height:80px;display:none;border:1px solid #e5e7eb;border-radius:6px;padding:2px;background:#fff" />
+          </div>
+          <div class="row">
+            <button class="btn btn--primary" type="submit">Save Product</button>
+            <button class="btn" type="button" id="prodReset">Reset</button>
+          </div>
+        </form>
+
+        <h3>Product List</h3>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>MRP</th><th>Price</th><th>Category</th><th>Rating</th><th>Reviews</th><th>URL</th><th>Image</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="prodTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-categories" style="display:none;position:relative;"><div id="categoriesLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div><p style="color:#6b7280;margin:0;">Loading categories...</p></div>
+        <h2>Categories</h2>
+        <form id="catForm" class="form" style="margin-bottom:10px">
+          <div class="row" style="max-width:420px">
+            <label for="catName">Add category</label>
+            <input id="catName" type="text" placeholder="e.g., Office Essentials" required />
+            <button type="submit" class="btn btn--primary">Add</button>
+          </div>
+        </form>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Products</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="catTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-leads" style="display:none;position:relative;"><div id="leadsLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div><p style="color:#6b7280;margin:0;">Loading leads...</p></div>
+        <h2>Leads</h2>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Source</th></tr>
+            </thead>
+            <tbody id="leadTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-orders" style="display:none;position:relative;"><div id="ordersLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div><p style="color:#6b7280;margin:0;">Loading orders...</p></div>
+        <h2>Orders</h2>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="orderTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Toast utility
+      let toastWrap = document.querySelector('.toast-wrap');
+      function showToast(msg, type='success'){
+        if(!toastWrap){ toastWrap = document.createElement('div'); toastWrap.className='toast-wrap'; document.body.appendChild(toastWrap); }
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        toastWrap.appendChild(el);
+        setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(8px)'; el.style.transition='all .2s ease'; }, 1600);
+        setTimeout(()=>{ el.remove(); }, 2000);
+      }
+
+      // Bind global sync hooks (safe even if header elements absent)
+      try { if(window.RPD && typeof RPD.initHeader === 'function') RPD.initHeader(); } catch{}
+      // Re-render lists when background sync or other tabs update data
+      try { document.addEventListener('rpd:products-updated', ()=>{ try{ listProducts(); listCategories(); refreshCategoryDatalist(); }catch{} }); } catch{}
+      try { document.addEventListener('rpd:categories-updated', ()=>{ try{ listCategories(); refreshCategoryDatalist(); }catch{} }); } catch{}
+      // Ensure cross-tab updates even if RPD.initHeader isn't bound (listen to timestamp keys)
+      try {
+        window.addEventListener('storage', (e)=>{
+          if(!e || !e.key) return;
+          if(e.key === 'rpd_products_v1:ts' || e.key === 'rpd_products_v1'){
+            try{ listProducts(); listCategories(); refreshCategoryDatalist(); }catch{}
+          }
+          if(e.key === 'rpd_categories_v1:ts' || e.key === 'rpd_categories_v1'){
+            try{ listCategories(); refreshCategoryDatalist(); }catch{}
+          }
+          // Admin auth cross-tab sync
+          if(e.key === 'rpd_admin_authed'){
+            const isAuthed = (e.newValue === '1');
+            if(isAuthed){
+              try { showApp(); listProducts(); listCategories(); listLeads(); listOrders(); } catch{}
+            } else {
+              try {
+                // If another tab logged out, reflect immediately
+                const gate = document.getElementById('adminGate');
+                const app = document.getElementById('adminApp');
+                if(app) app.style.display='none';
+                if(gate) gate.style.display='block';
+              } catch{}
+              try { location.href = 'welcome.html'; } catch{}
+            }
+          }
+        });
+      } catch{}
+
+      // Simple admin auth
+      const USER = 'admin';
+      const PASS = 'admin123';
+      const gate = document.getElementById('adminGate');
+      const app = document.getElementById('adminApp');
+      const err = document.getElementById('admErr');
+      const authed = localStorage.getItem('rpd_admin_authed')==='1';
+      function showApp(){ gate.style.display='none'; app.style.display='block'; }
+      if(authed) showApp();
+      document.getElementById('adminLogin').addEventListener('submit',(e)=>{
+        e.preventDefault();
+        const u = document.getElementById('admUser').value.trim();
+        const p = document.getElementById('admPass').value;
+        if(u===USER && p===PASS){ localStorage.setItem('rpd_admin_authed','1'); showApp(); }
+        else { err.textContent='Invalid credentials'; err.style.display='block'; }
+      });
+
+      // Tabs
+      document.querySelectorAll('.admin-tabs .tab').forEach(tab=>{
+        tab.addEventListener('click',()=>{
+          document.querySelectorAll('.admin-tabs .tab').forEach(t=>t.classList.remove('active'));
+          tab.classList.add('active');
+          const id = tab.dataset.tab;
+          document.getElementById('tab-products').style.display = id==='products'? 'block':'none';
+          document.getElementById('tab-categories').style.display = id==='categories'? 'block':'none';
+          document.getElementById('tab-leads').style.display = id==='leads'? 'block':'none';
+          document.getElementById('tab-orders').style.display = id==='orders'? 'block':'none';
+        });
+      });
+
+      // Products CRUD
+      const tbody = document.getElementById('prodTbody');
+      const form = document.getElementById('prodForm');
+      const resetBtn = document.getElementById('prodReset');
+      const fileInput = document.getElementById('p_img_file');
+      const imgInput = document.getElementById('p_img');
+      const imgPrev = document.getElementById('p_img_preview');
+      const catInput = document.getElementById('p_cat');
+      const catList = document.getElementById('catlist');
+
+      function refreshCategoryDatalist(){
+        try {
+          const cats = RPD.getCategories();
+          if(catList){
+            catList.innerHTML = (cats||[]).map(c=>`<option>${c}</option>`).join('');
+          }
+        } catch{}
+      }
+      refreshCategoryDatalist();
+
+      // Handle image upload -> Data URL
+      if(fileInput){
+        fileInput.addEventListener('change', ()=>{
+          const f = fileInput.files && fileInput.files[0];
+          if(!f) return;
+          const reader = new FileReader();
+          reader.onload = e => {
+            const dataUrl = e.target?.result || '';
+            if(typeof dataUrl === 'string' && dataUrl.startsWith('data:image')){
+              imgInput.value = dataUrl;
+              imgPrev.src = dataUrl;
+              imgPrev.style.display = 'inline-block';
+            } else {
+              alert('Could not read image file');
+            }
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+
+      function listProducts(){
+        const items = RPD.getProducts();
+        tbody.innerHTML = items.map(p=>`<tr>
+          <td>${p.name}</td><td>${p.mrp!==undefined?`₹${p.mrp}`:''}</td><td>₹${p.price}</td><td><span class="badge">${p.category}</span></td>
+          <td>${p.rating!==undefined? p.rating : ''}</td><td>${p.reviews!==undefined? p.reviews : ''}</td>
+          <td>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Open</a>` : ''}</td>
+          <td>${p.image ? (p.url ? `<a href="${p.url}" target="_blank" rel="noopener"><img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" /></a>` : `<img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" />`) : ''}</td>
+          <td class="table-actions">
+          <button class="btn" type="button" data-edit="${p.id}">Edit</button>
+          <button class="btn" type="button" data-del="${p.id}">Delete</button>
+          </td>
+        </tr>`).join('');
+        // Event delegation for edit/delete (more robust on re-render)
+        if(!tbody._bound){
+          tbody.addEventListener('click', async (ev)=>{
+            const btn = ev.target.closest('button[data-edit],button[data-del]');
+            if(!btn) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            if(btn.dataset.edit){
+              const p = RPD.getProducts().find(x=> String(x.id)===String(btn.dataset.edit));
+              if(!p) return;
+              document.getElementById('p_id').value=p.id;
+              document.getElementById('p_name').value=p.name;
+              document.getElementById('p_mrp').value=(p.mrp!==undefined? p.mrp : '');
+              document.getElementById('p_price').value=p.price;
+              document.getElementById('p_cat').value=p.category;
+              document.getElementById('p_rating').value=(p.rating!==undefined? p.rating : '');
+              document.getElementById('p_reviews').value=(p.reviews!==undefined? p.reviews : '');
+              document.getElementById('p_url').value=p.url||'';
+              document.getElementById('p_img').value=p.image;
+              if(p.image){ imgPrev.src=p.image; imgPrev.style.display='inline-block'; } else { imgPrev.removeAttribute('src'); imgPrev.style.display='none'; }
+              // Focus & scroll to form for clarity
+              document.getElementById('p_name').focus();
+              form.scrollIntoView({ behavior:'smooth', block:'start' });
+            }
+            if(btn.dataset.del){
+              const targetId = String(btn.dataset.del);
+              if(!confirm('Delete this product?')) return;
+
+              // Call backend DELETE API and only update UI on success
+              try {
+                const res = await fetch(`/.netlify/functions/products?id=${encodeURIComponent(targetId)}` , {
+                  method: 'DELETE',
+                  headers: { 'accept': 'application/json' }
+                });
+                const data = await res.json().catch(()=>null);
+                if(!res.ok || !data || data.ok !== true){
+                  throw new Error(data && (data.error||data.message) || `HTTP ${res.status}`);
+                }
+                // Pull fresh data from server to ensure strong consistency across tabs
+                try { await (RPD.syncFromApi && RPD.syncFromApi()); } catch {}
+                // Render updated list
+                listProducts();
+                // Notify
+                showToast('Successfully deleted product', 'success');
+              } catch(error) {
+                console.error('Failed to delete product on server:', error);
+                showToast('Failed to delete product on server', 'error');
+              }
+            }
+          });
+          tbody._bound = true;
+        }
+      }
+
+      form.addEventListener('submit',async (e)=>{
+        e.preventDefault();
+        const hiddenId = document.getElementById('p_id').value.trim();
+        const p = {
+          id: hiddenId || ('PRD-' + Date.now()),
+          name: document.getElementById('p_name').value.trim(),
+          mrp: (function(){ const v = document.getElementById('p_mrp').value; return v!=='' ? Number(v) : undefined; })(),
+          price: Number(document.getElementById('p_price').value),
+          category: document.getElementById('p_cat').value.trim(),
+          rating: (function(){ const v = document.getElementById('p_rating').value; return v!=='' ? Math.max(1, Math.min(5, Number(v))) : undefined; })(),
+          reviews: (function(){ const v = document.getElementById('p_reviews').value; return v!=='' ? Math.max(0, Number(v)) : undefined; })(),
+          url: document.getElementById('p_url').value.trim(),
+          image: document.getElementById('p_img').value.trim(),
+        };
+        // Allow saving without an image to simplify CRUD
+        if(!p.name||!p.category||isNaN(p.price)) return alert('Fill all fields correctly');
+        if(p.mrp!==undefined && (isNaN(p.mrp) || p.mrp < p.price)){
+          return alert('MRP should be a number greater than or equal to Discounted Price.');
+        }
+        if(p.rating!==undefined && (isNaN(p.rating) || p.rating<1 || p.rating>5)){
+          return alert('Rating must be between 1 and 5.');
+        }
+        const items = RPD.getProducts();
+        const idx = items.findIndex(x=>x.id===p.id);
+        if(idx>-1) items[idx]=p; else items.push(p);
+
+        try {
+          // Wait for API sync to complete
+          const syncResult = await RPD.setProducts(items);
+          if(!syncResult) {
+            throw new Error('Failed to sync with server');
+          }
+
+          // Ensure category exists
+          try {
+            const cats = new Set(RPD.getCategories());
+            if(p.category && !cats.has(p.category)){
+              await RPD.setCategories([...cats, p.category]);
+              refreshCategoryDatalist();
+            }
+          } catch{}
+
+          form.reset(); document.getElementById('p_id').value=''; imgPrev.removeAttribute('src'); imgPrev.style.display='none'; if(fileInput) fileInput.value='';
+          listProducts();
+          showToast(hiddenId ? 'Successfully updated product' : 'Successfully added product', 'success');
+        } catch(error) {
+          console.error('Failed to save product:', error);
+          showToast('Product saved locally but failed to sync with server', 'warning');
+          // Still update UI since localStorage was updated
+          form.reset(); document.getElementById('p_id').value=''; imgPrev.removeAttribute('src'); imgPrev.style.display='none'; if(fileInput) fileInput.value='';
+          listProducts();
+        }
+      });
+      resetBtn.addEventListener('click', ()=> { form.reset(); imgPrev.removeAttribute('src'); imgPrev.style.display='none'; if(fileInput) fileInput.value=''; });
+
+      // Categories logic
+      const catTbody = document.getElementById('catTbody');
+      const catForm = document.getElementById('catForm');
+      function listCategories(){
+        const cats = RPD.getCategories();
+        const counts = (function(){
+          const map = Object.create(null);
+          try { RPD.getProducts().forEach(p=>{ const c = p.category||''; if(!map[c]) map[c]=0; map[c]++; }); } catch{}
+          return map;
+        })();
+        catTbody.innerHTML = (cats||[]).map(c=>`<tr>
+          <td>${c}</td>
+          <td>${counts[c]||0}</td>
+          <td class="table-actions"><button class="btn" data-catdel="${encodeURIComponent(c)}">Delete</button></td>
+        </tr>`).join('');
+        if(!catTbody._bound){
+          catTbody.addEventListener('click', async (e)=>{
+            const b = e.target.closest('button[data-catdel]');
+            if(!b) return;
+            const name = decodeURIComponent(b.dataset.catdel||'');
+            if(!name) return;
+            if(!confirm(`Delete category "${name}"? Products in this category will be marked as Uncategorized.`)) return;
+            // Reassign products to "Uncategorized"
+            const UNS = 'Uncategorized';
+            const prods = RPD.getProducts().map(p=> (p && p.category===name) ? {...p, category: UNS} : p);
+            try {
+              await RPD.setProducts(prods);
+              const list = RPD.getCategories().filter(x=> x!==name);
+              if(!list.includes(UNS)) list.push(UNS);
+              await RPD.setCategories(list);
+              refreshCategoryDatalist();
+              listProducts();
+              listCategories();
+              showToast('Category deleted', 'success');
+            } catch(error) {
+              console.error('Failed to delete category:', error);
+              showToast('Category deleted locally but failed to sync with server', 'warning');
+              // Still update UI since localStorage was updated
+              const list = RPD.getCategories().filter(x=> x!==name);
+              if(!list.includes(UNS)) list.push(UNS);
+              RPD.setCategories(list);
+              refreshCategoryDatalist();
+              listProducts();
+              listCategories();
+            }
+          });
+          catTbody._bound = true;
+        }
+      }
+      catForm && catForm.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const name = (document.getElementById('catName').value||'').trim();
+        if(!name) return;
+        const list = new Set(RPD.getCategories());
+        list.add(name);
+        try {
+          await RPD.setCategories(Array.from(list));
+          (document.getElementById('catName').value='');
+          refreshCategoryDatalist();
+          listCategories();
+          showToast('Category added', 'success');
+        } catch(error) {
+          console.error('Failed to add category:', error);
+          showToast('Category added locally but failed to sync with server', 'warning');
+          // Still update UI since localStorage was updated
+          (document.getElementById('catName').value='');
+          refreshCategoryDatalist();
+          listCategories();
+        }
+      });
+
+      // Leads
+      const leadTbody = document.getElementById('leadTbody');
+      function listLeads(){
+        const leads = RPD.getLeads();
+        leadTbody.innerHTML = leads.map(l=>`<tr>
+          <td>${new Date(l.ts).toLocaleString()}</td>
+          <td>${l.name||''}</td><td>${l.email||''}</td><td>${l.phone||''}</td><td>${l.source||''}</td>
+        </tr>`).join('');
+      }
+
+      // Orders
+      const orderTbody = document.getElementById('orderTbody');
+      function listOrders(){
+        const orders = RPD.getOrders();
+        orderTbody.innerHTML = orders.map(o=>`<tr>
+          <td>${o.id}</td>
+          <td>${new Date(o.ts).toLocaleString()}</td>
+          <td>${o.customer?.name||''}</td>
+          <td>${o.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td>
+          <td>₹${o.total}</td>
+          <td><span class="badge">${o.status}</span></td>
+          <td class="table-actions">
+            <button class="btn" data-status="${o.id}:packed">Mark Packed</button>
+            <button class="btn" data-status="${o.id}:shipped">Mark Shipped</button>
+            <button class="btn" data-status="${o.id}:out_for_delivery">Out for delivery</button>
+            <button class="btn" data-status="${o.id}:delivered">Delivered</button>
+          </td>
+        `).join('');
+        orderTbody.querySelectorAll('[data-status]').forEach(b=>{
+          b.addEventListener('click',()=>{
+            const [id,status] = b.dataset.status.split(':');
+            RPD.updateOrderStatus(id,status);
+            listOrders();
+          });
+        });
+      }
+
+      // Initial loads with proper sync and loading states
+      async function initializeAdminData(){
+        // Show loading states
+        document.getElementById('productsLoading').style.display = 'flex';
+        document.getElementById('categoriesLoading').style.display = 'flex';
+        document.getElementById('leadsLoading').style.display = 'flex';
+        document.getElementById('ordersLoading').style.display = 'flex';
+
+        try {
+          let syncSuccess = false;
+          if(window.RPD && typeof RPD.syncFromApi === 'function'){
+            // Try to sync from API with timeout
+            const syncPromise = RPD.syncFromApi();
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('Sync timeout')), 10000)
+            );
+            await Promise.race([syncPromise, timeoutPromise]);
+            syncSuccess = true;
+            showToast('Data synchronized from server', 'success');
+          }
+
+          if(!syncSuccess){
+            showToast('Using local data (server sync failed)', 'warning');
+          }
+
+          // Always render data after sync attempt
+          listProducts();
+          listCategories();
+          listLeads();
+          listOrders();
+
+        } catch(e) {
+          console.error('Sync failed:', e);
+          showToast('Failed to sync with server, using local data', 'error');
+
+          // Still render data even if sync fails
+          try {
+            listProducts();
+            listCategories();
+            listLeads();
+            listOrders();
+          } catch(renderError) {
+            console.error('Failed to render data:', renderError);
+            showToast('Failed to load data', 'error');
+          }
+        } finally {
+          // Hide loading states
+          setTimeout(() => {
+            document.getElementById('productsLoading').style.display = 'none';
+            document.getElementById('categoriesLoading').style.display = 'none';
+            document.getElementById('leadsLoading').style.display = 'none';
+            document.getElementById('ordersLoading').style.display = 'none';
+          }, 500); // Small delay for smooth UX
+        }
+      }
+
+      // Call initialization when admin app is shown
+      if(localStorage.getItem('rpd_admin_authed') === '1'){
+        initializeAdminData();
+      }
+
+      // Also initialize when login happens
+      const originalShowApp = showApp;
+      showApp = function(){
+        originalShowApp();
+        initializeAdminData();
+      };
+
+      // Toolbar actions
+      document.getElementById('goHome').addEventListener('click', ()=>{ location.href = 'index.html'; });
+      document.getElementById('goShop').addEventListener('click', ()=>{ location.href = 'shop.html'; });
+      document.getElementById('admLogout').addEventListener('click', ()=>{
+        localStorage.removeItem('rpd_admin_authed');
+        location.href = 'welcome.html';
+      });
+    });
+  </script>
+</body>
+</html>

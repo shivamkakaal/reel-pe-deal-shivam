@@ -1,0 +1,18 @@
+{
+  "name": "reel-copy",
+  "version": "1.0.0",
+  "description": "A fast, static, mobile-first product discovery site with affiliate-driven navigation, optional local cart/order flow, and an Admin panel.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@netlify/blobs": "^10.0.10"
+  },
+  "devDependencies": {
+    "netlify-cli": "^23.6.0"
+  }
+}

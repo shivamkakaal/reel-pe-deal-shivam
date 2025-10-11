@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reel Pe Deal — Viral Gadgets & Cute Finds</title>
+  <meta name="description" content="Reel Pe Deal brings you trending viral products, gadgets, cute/funny items, and home/kitchen hacks at unbeatable prices." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f6d2.svg" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__wrap">
+      <a class="logo" href="index.html"><img class="logo__img" src="photos/navbar%20logo-fotor-bg-remover-20250824205511.png" alt="Logo">Reel <span>Pe</span> Deal</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <nav class="nav" id="navMenu">
+        <a href="index.html" class="active">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <form class="search" id="headerSearch">
+          <input type="search" placeholder="Search products" aria-label="Search" />
+          <button type="submit">🔍</button>
+        </form>
+        <a class="cart" href="checkout.html" aria-label="Cart">
+          🛒 <span class="cart__count" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero__wrap">
+      <div class="hero__content">
+        <h1>Grab Viral Deals Before They’re Gone!</h1>
+        <p>Smartwatches, mini projectors, wooden money banks, kitchen hacks and more. Curated from the latest reels.</p>
+        <a href="shop.html" class="btn btn--primary">Shop Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <h2>Featured Viral Picks</h2>
+        <div class="tabs">
+          <button class="tab active" data-cat="all">All</button>
+          <button class="tab" data-cat="Trending Gadgets">Trending Gadgets</button>
+          <button class="tab" data-cat="Cute & Funny">Cute & Funny</button>
+          <button class="tab" data-cat="Home & Kitchen Hacks">Home & Kitchen Hacks</button>
+        </div>
+      </div>
+      <div id="featuredGrid" class="grid products"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section alt" id="about">
+    <div class="container narrow">
+      <h2>About Reel Pe Deal</h2>
+      <p>We bring you the hottest viral products at unbeatable prices. Our mission is to make trending items accessible for everyone!</p>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <h2>Loved by Shoppers</h2>
+      <div class="grid testimonials">
+        <article class="testimonial">
+          <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Riya" />
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p>Got the mini projector—movie nights are next level! Fast shipping too.</p>
+          <h4>Riya</h4>
+        </article>
+        <article class="testimonial">
+          <img src="https://randomuser.me/api/portraits/men/43.jpg" alt="Arjun" />
+          <div class="stars" aria-label="5 stars">★★★★★</div>
+          <p>Smartwatch is awesome for the price. Looks premium and works great.</p>
+          <h4>Arjun</h4>
+        </article>
+        <article class="testimonial">
+          <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="Ananya" />
+          <div class="stars" aria-label="4 stars">★★★★☆</div>
+          <p>That wooden money bank is so cute! Perfect gift idea.</p>
+          <h4>Ananya</h4>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="section alt newsletter">
+    <div class="container narrow">
+      <h2>Subscribe to get latest deals & discounts</h2>
+      <form id="newsletterForm" action="https://formspree.io/f/mdklnvep" method="POST" class="newsletter__form">
+        <input type="hidden" name="source" value="newsletter" />
+        <input type="email" name="email" placeholder="Enter your email" required />
+        <button type="submit" class="btn btn--primary">Subscribe</button>
+      </form>
+      <p class="muted">We respect your privacy. Unsubscribe anytime.</p>
+    </div>
+  </section>
+
+  <!-- Contact (Quick) -->
+  <section class="section" id="contact">
+    <div class="container narrow">
+      <h2>Contact Us</h2>
+      <p>Questions? Reach out via the form or DM us on social.</p>
+      <div class="contact__quick">
+        <a class="social" href="https://www.instagram.com/reel_pa_deal?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">Instagram</a>
+        <a class="social" href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
+        <a class="social" href="https://www.youtube.com/channel/UCP0fQIplvG5mpcb4USX7AWQ" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn" href="contact.html">Open Contact Form</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__wrap">
+      <div class="footer__links">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#" id="privacyLink">Privacy Policy</a>
+      </div>
+      <div class="footer__pay">
+        <a class="pay" href="#">Link 1</a>
+        <a class="pay" href="#">Link 2</a>
+        <a class="pay" href="#">Link 3</a>
+        <a class="pay" href="#">Link 4</a>
+      </div>
+      <div class="footer__copy">© 2025 Reel Pe Deal</div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp (Home) -->
+  <div class="wa-float" id="waFloat" aria-live="polite">
+    <button id="waFloatBtn" class="wa-btn" aria-label="Chat on WhatsApp">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <path fill="#ffffff" d="M19.11 17.42c-.26-.13-1.53-.75-1.77-.84-.24-.09-.42-.13-.6.13-.17.26-.69.84-.85 1.01-.16.17-.31.19-.57.06-.26-.13-1.08-.4-2.06-1.27-.76-.68-1.27-1.52-1.42-1.78-.15-.26-.02-.4.11-.53.11-.11.26-.29.39-.44.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45-.06-.13-.6-1.45-.82-1.99-.21-.5-.43-.43-.6-.44l-.51-.01c-.17 0-.45.06-.69.32-.24.26-.91.89-.91 2.17s.93 2.52 1.06 2.7c.13.17 1.84 2.81 4.46 3.94.62.27 1.11.43 1.49.55.63.2 1.21.17 1.66.1.51-.08 1.53-.62 1.74-1.22.21-.6.21-1.11.15-1.22-.06-.11-.24-.17-.5-.3z"/>
+        <path fill="#ffffff" d="M16.02 4.5c-6.37 0-11.52 5.15-11.52 11.52 0 2.03.53 4.01 1.54 5.76L4.5 27.5l5.9-1.51c1.69.92 3.6 1.41 5.56 1.41 6.37 0 11.52-5.15 11.52-11.52S22.39 4.5 16.02 4.5zm6.77 18.29c-1.81 1.8-4.21 2.8-6.77 2.8-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.5.9.94-3.41-.23-.35c-.96-1.49-1.46-3.21-1.46-4.98 0-5.17 4.21-9.38 9.38-9.38s9.38 4.21 9.38 9.38c0 2.51-.98 4.87-2.77 6.66z"/>
+      </svg>
+    </button>
+    <div id="waToast" class="wa-toast" role="status">
+      <span>Contact us on WhatsApp for any query</span>
+      <button id="waToastClose" class="wa-toast__close" aria-label="Close">×</button>
+    </div>
+  </div>
+
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Home page boot
+    document.addEventListener('DOMContentLoaded', async () => {
+      RPD.initHeader();
+      // Ensure we fetch latest products/categories from API before first render
+      try { if(RPD.syncFromApi) await RPD.syncFromApi(); } catch{}
+      RPD.renderFeatured('featuredGrid');
+      RPD.initFeaturedTabs();
+      RPD.initNewsletter();
+      try { RPD.initHomeWhatsApp && RPD.initHomeWhatsApp(); } catch{}
+    });
+  </script>
+</body>
+</html>
