@@ -33,68 +33,44 @@
 
         <form id="loginForm" class="form" novalidate style="display:none">
           <div class="form__row">
-            <label for="lEmail">Email</label>
-            <input id="lEmail" name="email" type="email" required />
+            <label for="lIdentifier">Phone Number or Email</label>
+            <input id="lIdentifier" name="identifier" type="text" placeholder="Enter your 10-digit phone or email" required />
           </div>
-          <div class="form__row">
-            <label for="lPassword">Password</label>
-            <input id="lPassword" name="password" type="password" required />
-          </div>
-          <button type="submit" class="btn btn--primary">Log in</button>
+          <button type="submit" class="btn btn--primary" style="width:100%">Log in</button>
           <p id="loginError" class="muted" style="color:#ef4444;display:none;margin:6px 0 0"></p>
-          <p class="muted" style="margin:4px 0 0">Forgot your password? <button id="forgotLink" type="button" class="btn" style="padding:4px 8px;margin-left:6px">Reset</button></p>
         </form>
 
         <form id="signupForm" class="form" novalidate>
           <div class="form__row">
             <label for="sName">Name</label>
-            <input id="sName" name="name" type="text" required />
-          </div>
-          <div class="form__row">
-            <label for="sEmail">Email</label>
-            <input id="sEmail" name="email" type="email" required />
+            <input id="sName" name="name" type="text" placeholder="Your name" required />
           </div>
           <div class="form__row">
             <label for="sPhone">Phone</label>
-            <input id="sPhone" name="phone" type="tel" inputmode="tel" placeholder="e.g. 9876543210" required />
+            <input id="sPhone" name="phone" type="tel" inputmode="tel" placeholder="10-digit mobile number" required />
           </div>
           <div class="form__row">
-            <label for="sPassword">Password</label>
-            <input id="sPassword" name="password" type="password" minlength="6" placeholder="At least 6 characters" required />
+            <label for="sEmail">Email (Optional)</label>
+            <input id="sEmail" name="email" type="email" placeholder="name@example.com (optional)" />
           </div>
-          <div class="form__row">
-            <label for="sPassword2">Confirm Password</label>
-            <input id="sPassword2" name="password2" type="password" minlength="6" required />
-          </div>
-          <button type="submit" class="btn btn--primary">Create account</button>
+          <button type="submit" class="btn btn--primary" style="width:100%">Create account</button>
           <p id="signupError" class="muted" style="color:#ef4444;display:none;margin:6px 0 0"></p>
         </form>
 
-        <form id="resetForm" class="form" novalidate style="display:none">
-          <div class="form__row">
-            <label for="rEmail">Email</label>
-            <input id="rEmail" type="email" required />
+        <div id="skipContainer" style="margin-top:14px; text-align:center;">
+          <div style="color:#6b7280; font-size:0.9rem; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span style="flex:1; height:1px; background:#e5e7eb;"></span>
+            <span>or</span>
+            <span style="flex:1; height:1px; background:#e5e7eb;"></span>
           </div>
-          <div class="form__row">
-            <label for="rPwd">New password</label>
-            <input id="rPwd" type="password" minlength="6" required />
-          </div>
-          <div class="form__row">
-            <label for="rPwd2">Confirm new password</label>
-            <input id="rPwd2" type="password" minlength="6" required />
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="submit" class="btn btn--primary">Update Password</button>
-            <button type="button" id="resetBack" class="btn">Back to Login</button>
-          </div>
-          <p id="resetMsg" class="muted" style="display:none"></p>
-        </form>
+          <button type="button" id="btnSkip" class="btn" style="width:100%; background:#f3f4f6; color:#374151; border:1px solid #e5e7eb; border-radius:8px; font-weight:500; cursor:pointer;">Skip for now & browse →</button>
+        </div>
 
-        <p class="muted" style="margin-top:10px">We respect your privacy and do not share your information.</p>
+        <p class="muted" style="margin-top:14px; text-align:center; font-size:0.85rem;">We respect your privacy and do not share your information.</p>
       </section>
     </main>
 
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=2.1.0"></script>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         // Skip gate enforcement on the gate page itself
@@ -106,19 +82,8 @@
         const loginErr = document.getElementById('loginError');
         const signupErr = document.getElementById('signupError');
 
-        function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||''); }
+        function validEmail(v){ return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
         function validPhone(v){ return /^\d{10}$/.test((v||'').replace(/\D/g,'')); }
-
-        // Simple password hashing using Web Crypto API
-        async function hashPassword(pw){
-          const enc = new TextEncoder();
-          const buf = await crypto.subtle.digest('SHA-256', enc.encode(pw));
-          const bytes = Array.from(new Uint8Array(buf));
-          return bytes.map(b=>b.toString(16).padStart(2,'0')).join('');
-        }
-
-        function getUsers(){ try { return JSON.parse(localStorage.getItem('rpd_users_v1')||'[]'); } catch { return []; } }
-        function setUsers(list){ localStorage.setItem('rpd_users_v1', JSON.stringify(list||[])); }
 
         function switchTab(which){
           if(which==='login'){
@@ -141,34 +106,76 @@
         // default to signup for new users
         switchTab('signup');
 
-        // Forgot password flow (demo only)
-        const forgotLink = document.getElementById('forgotLink');
-        const resetForm = document.getElementById('resetForm');
-        const resetBack = document.getElementById('resetBack');
-        const resetMsg = document.getElementById('resetMsg');
-        function showReset(){ loginForm.style.display='none'; signupForm.style.display='none'; tabLogin.classList.remove('btn--primary'); tabSignup.classList.remove('btn--primary'); resetForm.style.display=''; resetMsg.style.display='none'; }
-        function backToLogin(){ resetForm.style.display='none'; switchTab('login'); }
-        forgotLink && forgotLink.addEventListener('click', showReset);
-        resetBack && resetBack.addEventListener('click', backToLogin);
+        // Redirect parameter parsing
+        const params = new URLSearchParams(location.search);
+        const redirectUrl = params.get('redirect') || '';
+        const isAuthRequired = redirectUrl && (
+          redirectUrl.includes('checkout') || 
+          redirectUrl.includes('profile') || 
+          redirectUrl.includes('order')
+        );
+
+        const skipContainer = document.getElementById('skipContainer');
+        const descEl = document.querySelector('.gate__desc');
+        const titleEl = document.querySelector('.gate__title');
+
+        if (isAuthRequired) {
+          if (skipContainer) skipContainer.style.display = 'none';
+          if (descEl) descEl.textContent = 'Account creation is required to proceed to checkout or view orders.';
+          if (titleEl) titleEl.textContent = 'Account Required';
+        }
+
+        const btnSkip = document.getElementById('btnSkip');
+        if (btnSkip) {
+          btnSkip.addEventListener('click', () => {
+            localStorage.setItem('rpd_skip_gate', 'true');
+            location.href = 'index.html';
+          });
+        }
 
         loginForm.addEventListener('submit', async (e)=>{
           e.preventDefault();
           loginErr.style.display = 'none';
-          const email = document.getElementById('lEmail').value.trim().toLowerCase();
-          const pw = document.getElementById('lPassword').value;
-          if(!validEmail(email) || !pw){
-            loginErr.textContent = 'Enter a valid email and password.'; loginErr.style.display = 'block'; return;
+          const identifier = document.getElementById('lIdentifier').value.trim();
+          if(!identifier){
+            loginErr.textContent = 'Please enter your phone or email.'; loginErr.style.display = 'block'; return;
           }
-          const users = getUsers();
-          const u = users.find(x=>x.email===email);
-          if(!u){ loginErr.textContent = 'No account found for this email.'; loginErr.style.display = 'block'; return; }
-          const hash = await hashPassword(pw);
-          if(u.passwordHash !== hash){ loginErr.textContent = 'Incorrect password.'; loginErr.style.display = 'block'; return; }
-          // Set session and profile compatible with existing site
-          localStorage.setItem('rpd_user', JSON.stringify({ name: u.name, email: u.email, phone: u.phone }));
-          localStorage.setItem('rpd_auth_v1', JSON.stringify({ email: u.email, ts: Date.now() }));
-          try { if(window.RPD && RPD.addLead) { RPD.addLead({ name: u.name, email: u.email, phone: u.phone, source: 'login' }); } } catch {}
-          location.href = 'index.html';
+
+          const isEmail = identifier.includes('@');
+          const payload = { action: 'login' };
+          if (isEmail) {
+            payload.email = identifier.toLowerCase();
+          } else {
+            payload.phone = identifier.replace(/\D/g,'');
+            if (payload.phone.length !== 10) {
+              loginErr.textContent = 'Please enter a valid email or 10-digit phone number.';
+              loginErr.style.display = 'block';
+              return;
+            }
+          }
+
+          try {
+            const res = await fetch('/api/auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            if (result.ok) {
+              const u = result.user;
+              localStorage.setItem('rpd_user', JSON.stringify({ name: u.name, email: u.email, phone: u.phone }));
+              localStorage.setItem('rpd_auth_v1', JSON.stringify({ email: u.email, ts: Date.now() }));
+              localStorage.removeItem('rpd_skip_gate');
+              try { if(window.RPD && RPD.addLead) { RPD.addLead({ name: u.name, email: u.email, phone: u.phone, source: 'login' }); } } catch {}
+              location.href = redirectUrl || 'index.html';
+            } else {
+              loginErr.textContent = result.error || 'Login failed.';
+              loginErr.style.display = 'block';
+            }
+          } catch (err) {
+            loginErr.textContent = 'Connection error. Please try again.';
+            loginErr.style.display = 'block';
+          }
         });
 
         signupForm.addEventListener('submit', async (e)=>{
@@ -177,49 +184,36 @@
           const name = document.getElementById('sName').value.trim();
           const email = document.getElementById('sEmail').value.trim().toLowerCase();
           const phone = document.getElementById('sPhone').value.trim().replace(/\D/g,'');
-          const pw = document.getElementById('sPassword').value;
-          const pw2 = document.getElementById('sPassword2').value;
 
-          if(!name || !validEmail(email) || !validPhone(phone)){
-            signupErr.textContent = 'Please provide name, valid email and 10-digit phone.'; signupErr.style.display = 'block'; return;
+          if(!name || !validPhone(phone)){
+            signupErr.textContent = 'Please provide your name and a 10-digit phone number.'; signupErr.style.display = 'block'; return;
           }
-          if((pw||'').length < 6){ signupErr.textContent = 'Password must be at least 6 characters.'; signupErr.style.display = 'block'; return; }
-          if(pw !== pw2){ signupErr.textContent = 'Passwords do not match.'; signupErr.style.display = 'block'; return; }
-
-          const users = getUsers();
-          if(users.some(u=>u.email===email)){
-            signupErr.textContent = 'An account with this email already exists. Please log in.'; signupErr.style.display = 'block';
-            return;
+          if(email && !validEmail(email)){
+            signupErr.textContent = 'Please provide a valid email or leave it blank.'; signupErr.style.display = 'block'; return;
           }
-          const passwordHash = await hashPassword(pw);
-          const newUser = { name, email, phone, passwordHash, createdAt: Date.now() };
-          users.push(newUser);
-          setUsers(users);
 
-          // Auto-login after signup
-          localStorage.setItem('rpd_user', JSON.stringify({ name, email, phone }));
-          localStorage.setItem('rpd_auth_v1', JSON.stringify({ email, ts: Date.now() }));
-          try { if(window.RPD && RPD.addLead) { RPD.addLead({ name, email, phone, source: 'signup' }); } } catch {}
-          location.href = 'index.html';
-        });
-
-        resetForm.addEventListener('submit', async (e)=>{
-          e.preventDefault();
-          resetMsg.style.display='none';
-          const email = document.getElementById('rEmail').value.trim().toLowerCase();
-          const pw = document.getElementById('rPwd').value;
-          const pw2 = document.getElementById('rPwd2').value;
-          if(!validEmail(email)){ resetMsg.textContent='Enter a valid email.'; resetMsg.style.display='block'; return; }
-          if((pw||'').length<6){ resetMsg.textContent='Password must be at least 6 characters.'; resetMsg.style.display='block'; return; }
-          if(pw!==pw2){ resetMsg.textContent='Passwords do not match.'; resetMsg.style.display='block'; return; }
-          const users = getUsers();
-          const idx = users.findIndex(u=>u.email===email);
-          if(idx===-1){ resetMsg.textContent='No account found for this email.'; resetMsg.style.display='block'; return; }
-          const passwordHash = await hashPassword(pw);
-          users[idx].passwordHash = passwordHash;
-          setUsers(users);
-          resetMsg.textContent='Password updated. You can now log in.'; resetMsg.style.display='block';
-          setTimeout(backToLogin, 800);
+          try {
+            const res = await fetch('/api/auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'signup', email, name, phone })
+            });
+            const result = await res.json();
+            if (result.ok) {
+              const finalEmail = result.user?.email || email || `${phone}@reelpedeal.placeholder`;
+              localStorage.setItem('rpd_user', JSON.stringify({ name, email: finalEmail, phone }));
+              localStorage.setItem('rpd_auth_v1', JSON.stringify({ email: finalEmail, ts: Date.now() }));
+              localStorage.removeItem('rpd_skip_gate');
+              try { if(window.RPD && RPD.addLead) { RPD.addLead({ name, email: finalEmail, phone, source: 'signup' }); } } catch {}
+              location.href = redirectUrl || 'index.html';
+            } else {
+              signupErr.textContent = result.error || 'Signup failed.';
+              signupErr.style.display = 'block';
+            }
+          } catch (err) {
+            signupErr.textContent = 'Connection error. Please try again.';
+            signupErr.style.display = 'block';
+          }
         });
       });
     </script>

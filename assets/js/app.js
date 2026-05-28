@@ -14,44 +14,21 @@
   const qsa = (s, r=document) => Array.from(r.querySelectorAll(s));
   const format = (n) => CURRENCY + n.toLocaleString('en-IN');
 
-  // Ensure products stored once as single source of truth
-  function ensureProductsInitialized(){
-    try {
-      const existing = localStorage.getItem(PRODUCTS_KEY);
-      const seed = (typeof window !== 'undefined' && Array.isArray(window.RPD_PRODUCTS)) ? window.RPD_PRODUCTS : [];
-      if(existing === null){
-        // Initial seed from bundled catalog
-        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(seed));
-      } else {
-        // Migration: if any product lacks affiliate, enrich in-place without losing user-saved items
-        try {
-          const arr = JSON.parse(existing)||[];
-          const missingAffiliate = Array.isArray(arr) && arr.some(p=>!p || typeof p.affiliate === 'undefined');
-          if(missingAffiliate){
-            const seedById = new Map(seed.map(p=>[p.id, p]));
-            const enriched = arr.map(p=>{
-              if(!p) return p;
-              if(typeof p.affiliate !== 'undefined') return p;
-              const fromSeed = p.id ? seedById.get(p.id) : null;
-              const affiliate = p.url || fromSeed?.affiliate || (p.id ? `https://affiliate-link.com/${encodeURIComponent(p.id)}` : 'https://affiliate-link.com/product');
-              return { ...p, affiliate };
-            });
-            localStorage.setItem(PRODUCTS_KEY, JSON.stringify(enriched));
-          }
-
   // --- API helpers ---
   async function apiGet(url){
     try {
       const r = await fetch(url, {
         headers: { 'accept':'application/json' },
         // Bypass HTTP cache for real-time freshness
-        cache: 'no-store',
-        credentials: 'omit'
+        cache: 'no-store'
       });
       if(!r.ok) throw new Error('HTTP '+r.status);
       const j = await r.json();
       return j && (j.data ?? j);
-    } catch(e){ return null; }
+    } catch(e){
+      console.error('apiGet failed for URL:', url, e);
+      return null;
+    }
   }
   async function apiPost(url, data){
     try {
@@ -61,10 +38,6 @@
   }
 
   function emit(name){ try { document.dispatchEvent(new CustomEvent(name)); } catch{} }
-        } catch{}
-      }
-    } catch(e) { /* ignore */ }
-  }
 
   const Cart = {
     get(){
@@ -159,15 +132,27 @@
   function needsGate(){
     const path = location.pathname.toLowerCase();
     if(path.endsWith('/welcome.html') || path.endsWith('/welcome') || path.endsWith('/admin.html') || path.endsWith('/admin')) return false;
+    
     const u = getUser();
-    if(!u) return true;
-    const {name, email, phone} = u;
-    return !(name && validEmail(email) && validPhone(phone));
+    const hasUser = u && u.name && validPhone(u.phone);
+    
+    const authPages = ['/checkout.html', '/checkout', '/order.html', '/order', '/profile.html', '/profile'];
+    const isAuthPage = authPages.some(page => path.endsWith(page));
+    
+    if (isAuthPage) {
+      return !hasUser;
+    }
+    
+    if (hasUser || localStorage.getItem('rpd_skip_gate') === 'true') {
+      return false;
+    }
+    
+    return true;
   }
   function enforceGate(){
     if(needsGate()){
-      // Avoid loop if already redirecting
-      location.replace('welcome.html');
+      const redirect = encodeURIComponent(location.pathname + location.search);
+      location.replace('welcome.html?redirect=' + redirect);
     }
   }
 
@@ -180,104 +165,75 @@
       // Clear cart optionally? Keeping cart as-is for convenience
       location.href = 'welcome.html';
     },
-    // Data: products, leads, orders
     syncFromApi: async function(){
+      // 1. Sync products — Supabase is the single source of truth
       try {
-        // Sync products
-        const productsRes = await fetch('/.netlify/functions/products', { 
-          headers: { 'accept': 'application/json' },
-          cache: 'no-cache'
-        });
-        
-        if (productsRes.ok) {
-          const products = await productsRes.json();
-          if(Array.isArray(products?.data)){
-            // Update local storage with fresh data
-            localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products.data));
-            localStorage.setItem(PRODUCTS_KEY + ':ts', String(Date.now()));
-            
-            // Trigger UI update
-            emit('rpd:products-updated');
-            
-            // Also sync categories if available
-            try {
-              const categoriesRes = await fetch('/.netlify/functions/categories', { 
-                headers: { 'accept': 'application/json' },
-                cache: 'no-cache'
-              });
-              if (categoriesRes.ok) {
-                const categories = await categoriesRes.json();
-                if(Array.isArray(categories?.data)){
-                  this.setCategories(categories.data);
-                }
-              }
-            } catch(e) {
-              console.error('Categories sync failed, continuing with products:', e);
-            }
-            
-            return true;
-          }
+        const list = await apiGet(`${API_PRODUCTS}?t=${Date.now()}`);
+        if(Array.isArray(list)){
+          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(list));
+          try { localStorage.setItem(PRODUCTS_KEY + ':ts', String(Date.now())); } catch{}
+          emit('rpd:products-updated');
         }
-      } catch(e) {
-        console.error('Background sync failed:', e);
-      }
-      return false;
+      } catch(e) { console.error('Products sync failed:', e); }
+
+      // 2. Sync categories
+      try {
+        const cats = await apiGet(`${API_CATEGORIES}?t=${Date.now()}`);
+        if(Array.isArray(cats)){
+          localStorage.setItem(CATS_KEY, JSON.stringify(cats));
+          try { localStorage.setItem(CATS_KEY + ':ts', String(Date.now())); } catch{}
+          emit('rpd:categories-updated');
+        }
+      } catch(e) { console.error('Categories sync failed:', e); }
+
+      // 3. Sync leads
+      try {
+        const leads = await apiGet(`/api/leads?t=${Date.now()}`);
+        if(Array.isArray(leads)){
+          localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
+          emit('rpd:leads-updated');
+        }
+      } catch(e) { console.error('Leads sync failed:', e); }
+
+      // 4. Sync orders
+      try {
+        const orders = await apiGet(`/api/orders?t=${Date.now()}`);
+        if(Array.isArray(orders)){
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+          emit('rpd:orders-updated');
+        }
+      } catch(e) { console.error('Orders sync failed:', e); }
+
+      return true;
     },
-    getProducts: async function(){
+    getProducts(){
       try {
-        // Try to get fresh data from API first
-        const response = await fetch('/.netlify/functions/products', {
-          headers: { 'accept': 'application/json' },
-          cache: 'no-cache'
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          if (data && Array.isArray(data.data)) {
-            // Save to localStorage for offline use
-            localStorage.setItem(PRODUCTS_KEY, JSON.stringify(data.data));
-            return data.data;
-          }
-        }
-        
-        // Fallback to local storage if API fails
         const saved = localStorage.getItem(PRODUCTS_KEY);
         if (saved) return JSON.parse(saved);
       } catch(e) { 
-        console.error('Error fetching products:', e);
-        // Fallback to local storage on error
-        try {
-          const saved = localStorage.getItem(PRODUCTS_KEY);
-          if (saved) return JSON.parse(saved);
-        } catch(e2) { console.error('Failed to load products from cache:', e2); }
+        console.error('Error getting cached products:', e);
       }
-      
-      // Final fallback to bundled products if nothing else works
-      return (typeof window !== 'undefined' && Array.isArray(window.RPD_PRODUCTS)) 
-        ? window.RPD_PRODUCTS 
-        : [];
+      return [];
     },
     setProducts: async function(list){
       const products = list || [];
-      // Update local storage first for immediate UI feedback
       localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
       localStorage.setItem(PRODUCTS_KEY + ':ts', String(Date.now()));
       
-      // Sync to API in the background
       try {
-        await fetch('/.netlify/functions/products', {
+        const response = await fetch('/.netlify/functions/products', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(products)
         });
+        if (response.ok) {
+          emit('rpd:products-updated');
+          return true;
+        }
       } catch (e) {
         console.error('Failed to sync products to API:', e);
       }
-      
-      // Notify all tabs of the update
-      emit('rpd:products-updated');
-      
-      return Promise.resolve();
+      return false;
     },
 
     // Categories
@@ -310,22 +266,56 @@
     },
 
     getLeads(){ try { return JSON.parse(localStorage.getItem(LEADS_KEY)||'[]'); } catch { return []; } },
-    addLead(lead){
+    addLead: async function(lead){
       const leads = this.getLeads();
-      leads.unshift({ ts: Date.now(), ...(lead||{}) });
+      const newLead = { ts: Date.now(), ...(lead||{}) };
+      leads.unshift(newLead);
       localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
+
+      try {
+        await fetch('/.netlify/functions/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newLead)
+        });
+      } catch (e) {
+        console.error('Failed to sync lead to server:', e);
+      }
     },
 
     getOrders(){ try { return JSON.parse(localStorage.getItem(ORDERS_KEY)||'[]'); } catch { return []; } },
-    addOrder(order){
+    addOrder: async function(order){
       const orders = this.getOrders();
       orders.unshift(order);
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+
+      try {
+        await fetch('/.netlify/functions/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+      } catch (e) {
+        console.error('Failed to sync order to server:', e);
+      }
     },
-    updateOrderStatus(id, status){
+    updateOrderStatus: async function(id, status){
       const orders = this.getOrders();
       const idx = orders.findIndex(o=>o.id===id);
-      if(idx>-1){ orders[idx].status = status; localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }
+      if(idx>-1){ 
+        orders[idx].status = status; 
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); 
+      }
+
+      try {
+        await fetch('/.netlify/functions/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'updateStatus', id, status })
+        });
+      } catch (e) {
+        console.error('Failed to sync order status update to server:', e);
+      }
     },
     // Header init: burger, search, cart count
     initHeader(){
@@ -573,10 +563,44 @@
       } catch {}
       this.updateCartCount();
 
-      // Background sync from API (safe on all pages)
-      this.syncFromApi && this.syncFromApi();
+      // --- Footer Custom Links: load from API and render ---
+      try {
+        const footerLinksEl = qs('#footerCustomLinks');
+        if(footerLinksEl){
+          const renderFooterLinks = (links) => {
+            if(!links || !links.length){
+              footerLinksEl.innerHTML = '';
+              return;
+            }
+            footerLinksEl.innerHTML = links.map(l =>
+              `<a class="pay" href="${l.url || '#'}" target="_blank" rel="noopener noreferrer">${l.name || 'Link'}</a>`
+            ).join('');
+          };
+          // 1. Show cached links instantly (if any)
+          try {
+            const cached = JSON.parse(localStorage.getItem('rpd_links_v1') || '[]');
+            if(cached.length) renderFooterLinks(cached);
+          } catch{}
+          // 2. Fetch fresh links from API in background
+          (async () => {
+            try {
+              const res = await fetch('/api/links?t=' + Date.now(), {
+                headers: { 'accept': 'application/json' },
+                cache: 'no-store'
+              });
+              const json = await res.json();
+              const links = (json && json.data) || [];
+              localStorage.setItem('rpd_links_v1', JSON.stringify(links));
+              renderFooterLinks(links);
+            } catch(e) {
+              console.error('Failed to load footer links:', e);
+            }
+          })();
+        }
+      } catch{}
 
-      // Smooth cross-user syncing:
+      // NOTE: Initial sync is handled by each page's DOMContentLoaded handler.
+      // Only set up periodic/visibility-based background sync here.
       // - Poll backend periodically
       // - Sync when tab becomes visible, gains focus, or comes online
       // - React to localStorage changes from other tabs (same browser)
@@ -1062,37 +1086,7 @@
       }
     },
 
-    // Background sync from API -> update localStorage and emit events
-    async syncFromApi(){
-      // Products
-      try {
-        const list = await apiGet(API_PRODUCTS);
-        if(Array.isArray(list)){
-          const prev = JSON.stringify(this.getProducts());
-          const next = JSON.stringify(list);
-          if(prev !== next){
-            localStorage.setItem(PRODUCTS_KEY, next);
-            // Also ping timestamp key so other tabs fire storage listeners
-            try { localStorage.setItem(PRODUCTS_KEY+':ts', String(Date.now())); } catch{}
-            emit('rpd:products-updated');
-          }
-        }
-      } catch{}
-      // Categories
-      try {
-        const cats = await apiGet(API_CATEGORIES);
-        if(Array.isArray(cats)){
-          const prev = JSON.stringify(this.getCategories());
-          const next = JSON.stringify(cats);
-          if(prev !== next){
-            localStorage.setItem(CATS_KEY, next);
-            // Also ping timestamp key so other tabs fire storage listeners
-            try { localStorage.setItem(CATS_KEY+':ts', String(Date.now())); } catch{}
-            emit('rpd:categories-updated');
-          }
-        }
-      } catch{}
-    },
+
 
     // Cart / Checkout
     renderCart(){
@@ -1145,7 +1139,16 @@
         });
       });
 
-      // (WhatsApp UI removed): no bindings needed
+      // Bind WhatsApp toggle active class
+      const waCheckbox = qs('#coWaOptIn');
+      const waWrap = qs('#waToggleWrap');
+      if (waCheckbox && waWrap) {
+        // Synchronize starting checkbox state with container active class
+        waWrap.classList.toggle('active', waCheckbox.checked);
+        waCheckbox.addEventListener('change', () => {
+          waWrap.classList.toggle('active', waCheckbox.checked);
+        });
+      }
 
       const checkoutBtn = qs('#checkoutBtn');
       checkoutBtn && checkoutBtn.addEventListener('click', ()=>{
@@ -1191,39 +1194,42 @@
           }
         };
         RPD.addOrder(order);
-        // Automatically open WhatsApp with order details
-        try {
-          // Fixed business WhatsApp number (country code + number, digits only)
-          const BUSINESS_WA = '917006506721';
-          const lines = [];
-          lines.push('New Order from Reel Pe Deal');
-          lines.push(`Order ID: ${order.id}`);
-          const name = (customer.name || '').trim();
-          if(name) lines.push(`Customer: ${name}`);
-          if(customer.phone) lines.push(`Phone: ${customer.phone}`);
-          if(customer.email) lines.push(`Email: ${customer.email}`);
-          // Address block
-          lines.push('');
-          lines.push('Delivery Address:');
-          lines.push(line);
-          lines.push(`Landmark: ${landmark}`);
-          lines.push(`Locality: ${locality}`);
-          if(state) lines.push(`State: ${state}`);
-          lines.push(`Pincode: ${zip}`);
-          if(altPhone) lines.push(`Alt Phone: ${altPhone}`);
-          lines.push('');
-          lines.push('Items:');
-          items.forEach(it=>{
-            lines.push(`• ${it.name} x ${it.qty} — ₹${(it.price*it.qty).toLocaleString('en-IN')}`);
-          });
-          lines.push('');
-          lines.push(`Total: ₹${total.toLocaleString('en-IN')}`);
-          const msg = encodeURIComponent(lines.join('\n'));
-          // Always route to business WA number; fallback to generic share if missing
-          const digits = BUSINESS_WA && /^\d{9,15}$/.test(BUSINESS_WA) ? BUSINESS_WA : '';
-          const url = digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
-          window.open(url, '_blank');
-        } catch {}
+        // Automatically open WhatsApp with order details if checked
+        const waOptIn = qs('#coWaOptIn')?.checked ?? false;
+        if (waOptIn) {
+          try {
+            // Fixed business WhatsApp number (country code + number, digits only)
+            const BUSINESS_WA = '917006506721';
+            const lines = [];
+            lines.push('New Order from Reel Pe Deal');
+            lines.push(`Order ID: ${order.id}`);
+            const name = (customer.name || '').trim();
+            if(name) lines.push(`Customer: ${name}`);
+            if(customer.phone) lines.push(`Phone: ${customer.phone}`);
+            if(customer.email) lines.push(`Email: ${customer.email}`);
+            // Address block
+            lines.push('');
+            lines.push('Delivery Address:');
+            lines.push(line);
+            lines.push(`Landmark: ${landmark}`);
+            lines.push(`Locality: ${locality}`);
+            if(state) lines.push(`State: ${state}`);
+            lines.push(`Pincode: ${zip}`);
+            if(altPhone) lines.push(`Alt Phone: ${altPhone}`);
+            lines.push('');
+            lines.push('Items:');
+            items.forEach(it=>{
+              lines.push(`• ${it.name} x ${it.qty} — ₹${(it.price*it.qty).toLocaleString('en-IN')}`);
+            });
+            lines.push('');
+            lines.push(`Total: ₹${total.toLocaleString('en-IN')}`);
+            const msg = encodeURIComponent(lines.join('\n'));
+            // Always route to business WA number; fallback to generic share if missing
+            const digits = BUSINESS_WA && /^\d{9,15}$/.test(BUSINESS_WA) ? BUSINESS_WA : '';
+            const url = digits ? `https://wa.me/${digits}?text=${msg}` : `https://wa.me/?text=${msg}`;
+            window.open(url, '_blank');
+          } catch {}
+        }
         Cart.clear();
         RPD.renderCart();
         try { location.href = `order.html?id=${encodeURIComponent(order.id)}`; }
@@ -1313,13 +1319,16 @@
       const u = getUser();
       if(!u){ try { location.href = 'welcome.html'; } catch{} return; }
 
+      const isPlaceholderEmail = u.email && u.email.endsWith('@reelpedeal.placeholder');
+      const displayEmail = isPlaceholderEmail ? 'Not provided' : (u.email || '-');
+
       // Fill overview
       try {
         const info = qs('#profileInfo');
         if(info){
           info.innerHTML = `
             <div><strong>Name:</strong> ${u.name||'-'}</div>
-            <div><strong>Email:</strong> ${u.email||'-'}</div>
+            <div><strong>Email:</strong> ${displayEmail}</div>
             <div><strong>Phone:</strong> ${u.phone||'-'}</div>
           `;
         }
@@ -1334,7 +1343,7 @@
           const phoneEl = qs('#pPhone');
           const msgEl = qs('#profileMsg');
           nameEl && (nameEl.value = u.name||'');
-          emailEl && (emailEl.value = u.email||'');
+          emailEl && (emailEl.value = isPlaceholderEmail ? '' : (u.email||''));
           phoneEl && (phoneEl.value = u.phone||'');
           form.addEventListener('submit', (e)=>{
             e.preventDefault();
@@ -1355,7 +1364,7 @@
             const info = qs('#profileInfo');
             if(info){ info.innerHTML = `
               <div><strong>Name:</strong> ${name}</div>
-              <div><strong>Email:</strong> ${u.email}</div>
+              <div><strong>Email:</strong> ${displayEmail}</div>
               <div><strong>Phone:</strong> ${phone}</div>
             `; }
             msgEl.textContent = 'Profile updated successfully.';
@@ -1421,38 +1430,7 @@
         }
       } catch{}
 
-      // Change password form
-      try {
-        const cpForm = qs('#changePwdForm');
-        if(cpForm){
-          const err = qs('#pwdMsg');
-          cpForm.addEventListener('submit', async (e)=>{
-            e.preventDefault();
-            err.style.display = 'none';
-            const cur = cpForm.querySelector('#curPwd')?.value||'';
-            const np = cpForm.querySelector('#newPwd')?.value||'';
-            const np2 = cpForm.querySelector('#newPwd2')?.value||'';
-            if(np.length<6){ err.textContent='New password must be at least 6 characters.'; err.style.display='block'; return; }
-            if(np!==np2){ err.textContent='Passwords do not match.'; err.style.display='block'; return; }
-            try {
-              const users = JSON.parse(localStorage.getItem('rpd_users_v1')||'[]');
-              const idx = users.findIndex(x=>x.email===(u.email||'').toLowerCase());
-              if(idx===-1){ err.textContent='Account not found.'; err.style.display='block'; return; }
-              const enc = new TextEncoder();
-              const hash = async (pw)=>{
-                const buf = await crypto.subtle.digest('SHA-256', enc.encode(pw));
-                return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-              };
-              const ok = !users[idx].passwordHash || users[idx].passwordHash === await hash(cur);
-              if(!ok){ err.textContent='Current password is incorrect.'; err.style.display='block'; return; }
-              users[idx].passwordHash = await hash(np);
-              localStorage.setItem('rpd_users_v1', JSON.stringify(users));
-              err.textContent='Password updated.'; err.style.display='block';
-              cpForm.reset();
-            } catch(e){ err.textContent='Unable to update password.'; err.style.display='block'; }
-          });
-        }
-      } catch{}
+      // Change password form is removed because passwords are obsolete.
     },
 
     // Address helpers
@@ -1473,7 +1451,7 @@
       const head = document.getElementById('orderHead');
       if(!o){ if(head) head.querySelector('.title').textContent = 'Order not found'; return; }
       if(head){
-        const when = new Date(o.ts).toLocaleString();
+        const when = new Date(o.ts || o.created_at || Date.now()).toLocaleString();
         head.innerHTML = `<div class="card__body">
           <div class="title">${o.id} • ${o.items?.length||0} item(s)</div>
           <div class="muted">Placed: ${when}</div>
@@ -1515,7 +1493,6 @@
   };
 
   // Auto-run welcome gate on load
-  ensureProductsInitialized();
   try { enforceGate(); } catch(e) {}
   // Cross-tab/product updates: auto-refresh views when products change
   try {
@@ -1554,251 +1531,3 @@
     } catch{}
   });
 })();
-
-// RPD (Reel Pe Deal) Admin API - Add this after the main app code
-window.RPD = {
-  // Products
-  getProducts: () => {
-    try {
-      const data = localStorage.getItem(PRODUCTS_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch { return []; }
-  },
-
-  setProducts: async (products) => {
-    try {
-      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
-      localStorage.setItem(PRODUCTS_KEY + ':ts', Date.now().toString());
-
-      // Try to sync with server
-      const response = await fetch(API_PRODUCTS, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products })
-      });
-
-      if (response.ok) {
-        // Trigger events for other tabs
-        window.dispatchEvent(new CustomEvent('rpd:products-updated'));
-        return true;
-      }
-      return false;
-    } catch (error) {
-      console.error('Failed to sync products:', error);
-      return false;
-    }
-  },
-
-  // Categories
-  getCategories: () => {
-    try {
-      const data = localStorage.getItem(CATS_KEY);
-      return data ? JSON.parse(data) : ['Trending Gadgets', 'Cute & Funny', 'Home & Kitchen Hacks'];
-    } catch { return ['Trending Gadgets', 'Cute & Funny', 'Home & Kitchen Hacks']; }
-  },
-
-  setCategories: async (categories) => {
-    try {
-      localStorage.setItem(CATS_KEY, JSON.stringify(categories));
-      localStorage.setItem(CATS_KEY + ':ts', Date.now().toString());
-
-      // Try to sync with server
-      const response = await fetch(API_CATEGORIES, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ categories })
-      });
-
-      if (response.ok) {
-        window.dispatchEvent(new CustomEvent('rpd:categories-updated'));
-        return true;
-      }
-      return false;
-    } catch (error) {
-      console.error('Failed to sync categories:', error);
-      return false;
-    }
-  },
-
-  // Leads
-  getLeads: () => {
-    try {
-      const data = localStorage.getItem(LEADS_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch { return []; }
-  },
-
-  // Orders
-  getOrders: () => {
-    try {
-      const data = localStorage.getItem(ORDERS_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch { return []; }
-  },
-
-  updateOrderStatus: (orderId, status) => {
-    try {
-      const orders = RPD.getOrders();
-      const orderIndex = orders.findIndex(o => o.id === orderId);
-      if (orderIndex !== -1) {
-        orders[orderIndex].status = status;
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-        return true;
-      }
-      return false;
-    } catch (error) {
-      console.error('Failed to update order status:', error);
-      return false;
-    }
-  },
-
-  // Sync from API
-  syncFromApi: async () => {
-    try {
-      // Sync products
-      const productsResponse = await fetch(API_PRODUCTS);
-      if (productsResponse.ok) {
-        const productsData = await productsResponse.json();
-        if (productsData.products) {
-          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(productsData.products));
-        }
-      }
-
-      // Sync categories
-      const categoriesResponse = await fetch(API_CATEGORIES);
-      if (categoriesResponse.ok) {
-        const categoriesData = await categoriesResponse.json();
-        if (categoriesData.categories) {
-          localStorage.setItem(CATS_KEY, JSON.stringify(categoriesData.categories));
-        }
-      }
-
-      return true;
-    } catch (error) {
-      console.error('Failed to sync from API:', error);
-      return false;
-    }
-  },
-
-  // UI Helper methods (referenced in app.js)
-  refreshFeaturedView: () => {
-    const featuredGrid = document.getElementById('featuredGrid');
-    if (featuredGrid) {
-      RPD.renderFeatured('featuredGrid');
-    }
-  },
-
-  refreshShopView: () => {
-    const shopGrid = document.getElementById('shopGrid');
-    if (shopGrid) {
-      RPD.renderShop('shopGrid');
-    }
-  },
-
-  renderFeatured: (containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    const products = RPD.getProducts().slice(0, 8);
-    container.innerHTML = products.map(p => `
-      <div class="product-card" data-id="${p.id}">
-        <img src="${p.image}" alt="${p.name}" loading="lazy" />
-        <div class="product-card__content">
-          <h3>${p.name}</h3>
-          <div class="product-card__price">
-            <span class="current">${format(p.price)}</span>
-            ${p.mrp ? `<span class="original">${format(p.mrp)}</span>` : ''}
-          </div>
-          <div class="product-card__rating">
-            ${'★'.repeat(Math.floor(p.rating || 0))}${'☆'.repeat(5 - Math.floor(p.rating || 0))}
-            <span>(${p.reviews || 0})</span>
-          </div>
-        </div>
-      </div>
-    `).join('');
-  },
-
-  renderShop: (containerId) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    const products = RPD.getProducts();
-    container.innerHTML = products.map(p => `
-      <div class="product-card" data-id="${p.id}">
-        <img src="${p.image}" alt="${p.name}" loading="lazy" />
-        <div class="product-card__content">
-          <h3>${p.name}</h3>
-          <div class="product-card__price">
-            <span class="current">${format(p.price)}</span>
-            ${p.mrp ? `<span class="original">${format(p.mrp)}</span>` : ''}
-          </div>
-          <div class="product-card__rating">
-            ${'★'.repeat(Math.floor(p.rating || 0))}${'☆'.repeat(5 - Math.floor(p.rating || 0))}
-            <span>(${p.reviews || 0})</span>
-          </div>
-        </div>
-      </div>
-    `).join('');
-  },
-
-  initHeader: () => {
-    // Initialize header functionality
-    const searchForm = document.getElementById('headerSearch');
-    if (searchForm) {
-      searchForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const query = e.target.querySelector('input').value;
-        if (query) {
-          // Simple search implementation
-          const products = RPD.getProducts();
-          const results = products.filter(p =>
-            p.name.toLowerCase().includes(query.toLowerCase()) ||
-            p.category.toLowerCase().includes(query.toLowerCase())
-          );
-          console.log('Search results:', results);
-        }
-      });
-    }
-  },
-
-  initTestimonials: () => {
-    // Initialize testimonials rotator if present
-    const testimonials = document.querySelectorAll('.testimonial');
-    if (testimonials.length > 1) {
-      let current = 0;
-      setInterval(() => {
-        testimonials[current].style.display = 'none';
-        current = (current + 1) % testimonials.length;
-        testimonials[current].style.display = 'block';
-      }, 5000);
-    }
-  },
-
-  initOrderDetail: () => {
-    // Initialize order detail page if present
-    const orderId = new URLSearchParams(window.location.search).get('id');
-    if (orderId) {
-      const orders = RPD.getOrders();
-      const order = orders.find(o => o.id === orderId);
-      if (order) {
-        // Render order details
-        const container = document.getElementById('orderDetail');
-        if (container) {
-          container.innerHTML = `
-            <h2>Order #${order.id}</h2>
-            <p>Status: ${order.status}</p>
-            <p>Total: ${format(order.total)}</p>
-          `;
-        }
-      }
-    }
-  }
-};
-
-// Initialize RPD when the script loads
-document.addEventListener('DOMContentLoaded', () => {
-  // Ensure products are initialized
-  if (typeof ensureProductsInitialized === 'function') {
-    ensureProductsInitialized();
-  }
-});

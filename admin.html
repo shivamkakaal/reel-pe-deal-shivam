@@ -8,17 +8,127 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css" />
   <style>
-    .admin{padding:20px}
-    .admin h1{margin-bottom:10px}
-    .admin__gate{max-width:420px;margin:40px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px}
-    .tabs.admin-tabs{margin:12px 0 16px}
+    .admin{padding:20px;max-width:1200px;margin:0 auto}
+    .admin h1{margin-bottom:20px;font-size:1.8rem;text-align:center}
+    @media(min-width:768px){
+      .admin h1{text-align:left;font-size:2.2rem}
+    }
+    .admin__gate{max-width:420px;margin:40px auto;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+    .tabs.admin-tabs{margin:12px 0 20px;display:flex;flex-wrap:wrap;gap:8px;background:none;border:none}
+    .tabs.admin-tabs .tab{flex:1;min-width:100px;justify-content:center;padding:12px 16px;font-size:0.95rem}
     table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
-    th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:.95rem}
-    th{background:#f9fafb}
-    .table-actions{display:flex;gap:6px}
-    .row{display:grid;gap:8px;margin-bottom:8px}
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    th,td{padding:12px 10px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:.95rem}
+    th{background:#f9fafb;font-weight:600;color:#374151}
+    .table-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .row{display:grid;gap:8px;margin-bottom:12px}
+    .grid-2{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:768px){
+      .grid-2{grid-template-columns:1fr 1fr;gap:12px}
+    }
     .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;border:1px solid #e5e7eb;background:#f3f4f6}
+    /* Toolbar wrap */
+    .admin-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:6px 0 20px}
+    @media(min-width:768px){
+      .admin-toolbar{justify-content:flex-end}
+    }
+    .admin-toolbar .btn{flex:1;min-width:140px;justify-content:center}
+    @media(min-width:768px){
+      .admin-toolbar .btn{flex:initial;min-width:auto}
+    }
+    
+    /* Responsive Table to Cards on Mobile */
+    @media(max-width:767.98px){
+      table, thead, tbody, th, td, tr { 
+        display: block; 
+      }
+      thead tr { 
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+      }
+      tr { 
+        margin: 0 0 16px 0;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        padding: 12px;
+        box-shadow: 0 2px 8px rgba(17,24,39,.04);
+      }
+      td { 
+        border: none;
+        border-bottom: 1px solid #f3f4f6;
+        position: relative;
+        padding: 10px 8px 10px 45%; 
+        text-align: right;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      td:last-child {
+        border-bottom: none;
+      }
+      td::before { 
+        position: absolute;
+        top: 50%;
+        left: 12px;
+        width: 40%; 
+        padding-right: 10px; 
+        white-space: nowrap;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #6b7280;
+        transform: translateY(-50%);
+      }
+      
+      /* Products Table */
+      #prodTbody td:nth-of-type(1)::before { content: "Name"; }
+      #prodTbody td:nth-of-type(2)::before { content: "MRP"; }
+      #prodTbody td:nth-of-type(3)::before { content: "Price"; }
+      #prodTbody td:nth-of-type(4)::before { content: "Category"; }
+      #prodTbody td:nth-of-type(5)::before { content: "Rating"; }
+      #prodTbody td:nth-of-type(6)::before { content: "Reviews"; }
+      #prodTbody td:nth-of-type(7)::before { content: "URL"; }
+      #prodTbody td:nth-of-type(8)::before { content: "Image"; }
+      #prodTbody td:nth-of-type(9)::before { content: "Actions"; }
+      
+      /* Categories Table */
+      #catTbody td:nth-of-type(1)::before { content: "Name"; }
+      #catTbody td:nth-of-type(2)::before { content: "Products"; }
+      #catTbody td:nth-of-type(3)::before { content: "Actions"; }
+
+      /* Leads Table */
+      #leadTbody td:nth-of-type(1)::before { content: "Date"; }
+      #leadTbody td:nth-of-type(2)::before { content: "Name"; }
+      #leadTbody td:nth-of-type(3)::before { content: "Email"; }
+      #leadTbody td:nth-of-type(4)::before { content: "Phone"; }
+      #leadTbody td:nth-of-type(5)::before { content: "Source"; }
+
+      /* Orders Table */
+      #orderTbody td:nth-of-type(1)::before { content: "ID"; }
+      #orderTbody td:nth-of-type(2)::before { content: "Date"; }
+      #orderTbody td:nth-of-type(3)::before { content: "Customer"; }
+      #orderTbody td:nth-of-type(4)::before { content: "Items"; }
+      #orderTbody td:nth-of-type(5)::before { content: "Total"; }
+      #orderTbody td:nth-of-type(6)::before { content: "Status"; }
+      #orderTbody td:nth-of-type(7)::before { content: "Actions"; }
+
+      /* Links Table */
+      #linkTbody td:nth-of-type(1)::before { content: "Name"; }
+      #linkTbody td:nth-of-type(2)::before { content: "URL"; }
+      #linkTbody td:nth-of-type(3)::before { content: "Order"; }
+      #linkTbody td:nth-of-type(4)::before { content: "Actions"; }
+
+      .table-actions {
+        justify-content: flex-end;
+        width: 100%;
+      }
+      .table-actions button {
+        flex: 1;
+      }
+    }
+
     /* Toasts */
     .toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:1000}
     .toast{background:#111;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:.98;transform:translateY(16px);animation:toast-in .18s ease forwards}
@@ -51,7 +161,7 @@
     </div>
 
     <section id="adminApp" style="display:none">
-      <div class="row" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:6px 0 12px">
+      <div class="admin-toolbar">
         <button class="btn" id="goHome">Go to Home</button>
         <button class="btn" id="goShop">Go to Shop</button>
         <button class="btn" id="viewSite" onclick="window.open('index.html','_blank')">Open Site in New Tab</button>
@@ -62,6 +172,7 @@
         <button class="tab" data-tab="categories">Categories</button>
         <button class="tab" data-tab="leads">Leads</button>
         <button class="tab" data-tab="orders">Orders</button>
+        <button class="tab" data-tab="links">Custom Links</button>
       </div>
 
       <div id="tab-products" style="position:relative;"><div id="productsLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div><p style="color:#6b7280;margin:0;">Loading products...</p></div>
@@ -169,11 +280,50 @@
           </table>
         </div>
       </div>
+
+      <div id="tab-links" style="display:none;position:relative;">
+        <div id="linksLoading" style="position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+          <div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top:3px solid #3b82f6;border-radius:50%;animation:spin 1s linear infinite;"></div>
+          <p style="color:#6b7280;margin:0;">Loading links...</p>
+        </div>
+        <h2>Custom Links</h2>
+        <p class="muted" style="margin-bottom:16px">Add custom links with names — these can be used anywhere on your site (e.g., affiliate links, social media, external pages).</p>
+        <form id="linkForm" class="form" style="margin-bottom:20px;border:1px solid #e5e7eb;border-radius:12px;padding:16px;background:#f9fafb">
+          <input type="hidden" id="link_id" />
+          <div class="grid-2">
+            <div class="row">
+              <label for="link_name">Link Name</label>
+              <input id="link_name" type="text" placeholder="e.g., Instagram Page" required />
+            </div>
+            <div class="row">
+              <label for="link_url">URL</label>
+              <input id="link_url" type="url" placeholder="https://..." required />
+            </div>
+          </div>
+          <div class="row">
+            <label for="link_order">Sort Order (optional)</label>
+            <input id="link_order" type="number" min="0" value="0" placeholder="0" style="max-width:120px" />
+          </div>
+          <div class="row" style="display:flex;gap:8px">
+            <button class="btn btn--primary" type="submit">Save Link</button>
+            <button class="btn" type="button" id="linkReset">Reset</button>
+          </div>
+        </form>
+        <h3>All Links</h3>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>URL</th><th>Order</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="linkTbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script src="assets/js/products.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js?v=2.0.0"></script>
+  <script src="assets/js/app.js?v=2.1.0"></script>
   <script>
     document.addEventListener('DOMContentLoaded', ()=>{
       // Toast utility
@@ -249,6 +399,7 @@
           document.getElementById('tab-categories').style.display = id==='categories'? 'block':'none';
           document.getElementById('tab-leads').style.display = id==='leads'? 'block':'none';
           document.getElementById('tab-orders').style.display = id==='orders'? 'block':'none';
+          document.getElementById('tab-links').style.display = id==='links'? 'block':'none';
         });
       });
 
@@ -295,16 +446,19 @@
 
       function listProducts(){
         const items = RPD.getProducts();
-        tbody.innerHTML = items.map(p=>`<tr>
-          <td>${p.name}</td><td>${p.mrp!==undefined?`₹${p.mrp}`:''}</td><td>₹${p.price}</td><td><span class="badge">${p.category}</span></td>
-          <td>${p.rating!==undefined? p.rating : ''}</td><td>${p.reviews!==undefined? p.reviews : ''}</td>
-          <td>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Open</a>` : ''}</td>
-          <td>${p.image ? (p.url ? `<a href="${p.url}" target="_blank" rel="noopener"><img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" /></a>` : `<img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" />`) : ''}</td>
-          <td class="table-actions">
-          <button class="btn" type="button" data-edit="${p.id}">Edit</button>
-          <button class="btn" type="button" data-del="${p.id}">Delete</button>
-          </td>
-        </tr>`).join('');
+        tbody.innerHTML = items.map(p=>{
+          const link = p.affiliate || p.url || '';
+          return `<tr>
+            <td>${p.name}</td><td>${p.mrp!==undefined && p.mrp !== null ?`₹${p.mrp}`:''}</td><td>₹${p.price}</td><td><span class="badge">${p.category}</span></td>
+            <td>${p.rating!==undefined && p.rating !== null ? p.rating : ''}</td><td>${p.reviews!==undefined && p.reviews !== null ? p.reviews : ''}</td>
+            <td>${link ? `<a href="${link}" target="_blank" rel="noopener">Open</a>` : ''}</td>
+            <td>${p.image ? (link ? `<a href="${link}" target="_blank" rel="noopener"><img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" /></a>` : `<img src="${p.image}" alt="${p.name}" style="height:48px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb" />`) : ''}</td>
+            <td class="table-actions">
+            <button class="btn" type="button" data-edit="${p.id}">Edit</button>
+            <button class="btn" type="button" data-del="${p.id}">Delete</button>
+            </td>
+          </tr>`;
+        }).join('');
         // Event delegation for edit/delete (more robust on re-render)
         if(!tbody._bound){
           tbody.addEventListener('click', async (ev)=>{
@@ -317,12 +471,12 @@
               if(!p) return;
               document.getElementById('p_id').value=p.id;
               document.getElementById('p_name').value=p.name;
-              document.getElementById('p_mrp').value=(p.mrp!==undefined? p.mrp : '');
+              document.getElementById('p_mrp').value=(p.mrp!==undefined && p.mrp !== null ? p.mrp : '');
               document.getElementById('p_price').value=p.price;
               document.getElementById('p_cat').value=p.category;
-              document.getElementById('p_rating').value=(p.rating!==undefined? p.rating : '');
-              document.getElementById('p_reviews').value=(p.reviews!==undefined? p.reviews : '');
-              document.getElementById('p_url').value=p.url||'';
+              document.getElementById('p_rating').value=(p.rating!==undefined && p.rating !== null ? p.rating : '');
+              document.getElementById('p_reviews').value=(p.reviews!==undefined && p.reviews !== null ? p.reviews : '');
+              document.getElementById('p_url').value=p.affiliate||p.url||'';
               document.getElementById('p_img').value=p.image;
               if(p.image){ imgPrev.src=p.image; imgPrev.style.display='inline-block'; } else { imgPrev.removeAttribute('src'); imgPrev.style.display='none'; }
               // Focus & scroll to form for clarity
@@ -343,10 +497,21 @@
                 if(!res.ok || !data || data.ok !== true){
                   throw new Error(data && (data.error||data.message) || `HTTP ${res.status}`);
                 }
-                // Pull fresh data from server to ensure strong consistency across tabs
-                try { await (RPD.syncFromApi && RPD.syncFromApi()); } catch {}
-                // Render updated list
+                // 1. Update local cache immediately for instant UI feedback
+                try {
+                  const current = RPD.getProducts();
+                  const updated = current.filter(x => String(x.id) !== String(targetId));
+                  localStorage.setItem('rpd_products_v1', JSON.stringify(updated));
+                  localStorage.setItem('rpd_products_v1:ts', String(Date.now()));
+                } catch (e) {
+                  console.error('Failed to update local cache:', e);
+                }
+
+                // 2. Render updated list immediately
                 listProducts();
+
+                // 3. Pull fresh data from server to ensure strong consistency across tabs
+                try { await (RPD.syncFromApi && RPD.syncFromApi()); } catch {}
                 // Notify
                 showToast('Successfully deleted product', 'success');
               } catch(error) {
@@ -371,6 +536,7 @@
           rating: (function(){ const v = document.getElementById('p_rating').value; return v!=='' ? Math.max(1, Math.min(5, Number(v))) : undefined; })(),
           reviews: (function(){ const v = document.getElementById('p_reviews').value; return v!=='' ? Math.max(0, Number(v)) : undefined; })(),
           url: document.getElementById('p_url').value.trim(),
+          affiliate: document.getElementById('p_url').value.trim(),
           image: document.getElementById('p_img').value.trim(),
         };
         // Allow saving without an image to simplify CRUD
@@ -490,7 +656,7 @@
       function listLeads(){
         const leads = RPD.getLeads();
         leadTbody.innerHTML = leads.map(l=>`<tr>
-          <td>${new Date(l.ts).toLocaleString()}</td>
+          <td>${new Date(l.ts || l.created_at || Date.now()).toLocaleString()}</td>
           <td>${l.name||''}</td><td>${l.email||''}</td><td>${l.phone||''}</td><td>${l.source||''}</td>
         </tr>`).join('');
       }
@@ -501,7 +667,7 @@
         const orders = RPD.getOrders();
         orderTbody.innerHTML = orders.map(o=>`<tr>
           <td>${o.id}</td>
-          <td>${new Date(o.ts).toLocaleString()}</td>
+          <td>${new Date(o.ts || o.created_at || Date.now()).toLocaleString()}</td>
           <td>${o.customer?.name||''}</td>
           <td>${o.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td>
           <td>₹${o.total}</td>
@@ -522,6 +688,131 @@
         });
       }
 
+      // ---- Custom Links CRUD ----
+      const linkTbody = document.getElementById('linkTbody');
+      const linkForm = document.getElementById('linkForm');
+      const linkResetBtn = document.getElementById('linkReset');
+
+      function resetLinkForm(){
+        document.getElementById('link_id').value = '';
+        document.getElementById('link_name').value = '';
+        document.getElementById('link_url').value = '';
+        document.getElementById('link_order').value = '0';
+      }
+      linkResetBtn && linkResetBtn.addEventListener('click', resetLinkForm);
+
+      async function listLinks(){
+        try {
+          const res = await fetch('/.netlify/functions/links?t=' + Date.now(), {
+            headers: { 'accept': 'application/json' },
+            cache: 'no-store'
+          });
+          const json = await res.json();
+          const links = (json && json.data) || [];
+          // Store locally for quick access
+          try { localStorage.setItem('rpd_links_v1', JSON.stringify(links)); } catch{}
+          renderLinks(links);
+        } catch(e){
+          console.error('Failed to load links:', e);
+          // Fallback: try localStorage
+          try {
+            const cached = JSON.parse(localStorage.getItem('rpd_links_v1') || '[]');
+            renderLinks(cached);
+          } catch{ renderLinks([]); }
+        }
+      }
+
+      function renderLinks(links){
+        if(!linkTbody) return;
+        if(!links.length){
+          linkTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:24px">No custom links yet. Add one above!</td></tr>';
+          return;
+        }
+        linkTbody.innerHTML = links.map(l => `<tr>
+          <td><strong>${l.name || ''}</strong></td>
+          <td><a href="${l.url || '#'}" target="_blank" rel="noopener" style="color:#3b82f6;word-break:break-all">${l.url || ''}</a></td>
+          <td>${l.sort_order ?? 0}</td>
+          <td class="table-actions">
+            <button class="btn" data-linkedit="${l.id}">Edit</button>
+            <button class="btn" data-linkdel="${l.id}" style="color:#dc2626">Delete</button>
+          </td>
+        </tr>`).join('');
+
+        // Bind edit/delete
+        if(!linkTbody._bound){
+          linkTbody.addEventListener('click', async (ev) => {
+            const btn = ev.target.closest('button');
+            if(!btn) return;
+
+            if(btn.dataset.linkedit){
+              const id = btn.dataset.linkedit;
+              const cached = JSON.parse(localStorage.getItem('rpd_links_v1') || '[]');
+              const link = cached.find(l => l.id === id);
+              if(link){
+                document.getElementById('link_id').value = link.id;
+                document.getElementById('link_name').value = link.name || '';
+                document.getElementById('link_url').value = link.url || '';
+                document.getElementById('link_order').value = link.sort_order ?? 0;
+                document.getElementById('link_name').focus();
+                linkForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }
+
+            if(btn.dataset.linkdel){
+              const id = btn.dataset.linkdel;
+              if(!confirm('Delete this link?')) return;
+              try {
+                const res = await fetch(`/.netlify/functions/links?id=${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: { 'accept': 'application/json' }
+                });
+                const data = await res.json().catch(() => null);
+                if(!res.ok || !data || data.ok !== true){
+                  throw new Error(data && (data.error || data.message) || `HTTP ${res.status}`);
+                }
+                showToast('Link deleted', 'success');
+                listLinks();
+              } catch(error){
+                console.error('Failed to delete link:', error);
+                showToast('Failed to delete link', 'error');
+              }
+            }
+          });
+          linkTbody._bound = true;
+        }
+      }
+
+      linkForm && linkForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('link_id').value.trim() || ('LNK-' + Date.now());
+        const name = document.getElementById('link_name').value.trim();
+        const url = document.getElementById('link_url').value.trim();
+        const sort_order = parseInt(document.getElementById('link_order').value || '0', 10) || 0;
+
+        if(!name || !url){
+          showToast('Name and URL are required', 'error');
+          return;
+        }
+
+        try {
+          const res = await fetch('/.netlify/functions/links', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, name, url, sort_order })
+          });
+          const data = await res.json().catch(() => null);
+          if(!res.ok || !data || data.ok !== true){
+            throw new Error(data && (data.error || data.message) || `HTTP ${res.status}`);
+          }
+          showToast(document.getElementById('link_id').value ? 'Link updated' : 'Link added', 'success');
+          resetLinkForm();
+          listLinks();
+        } catch(error){
+          console.error('Failed to save link:', error);
+          showToast('Failed to save link: ' + (error.message || error), 'error');
+        }
+      });
+
       // Initial loads with proper sync and loading states
       async function initializeAdminData(){
         // Show loading states
@@ -529,6 +820,7 @@
         document.getElementById('categoriesLoading').style.display = 'flex';
         document.getElementById('leadsLoading').style.display = 'flex';
         document.getElementById('ordersLoading').style.display = 'flex';
+        document.getElementById('linksLoading').style.display = 'flex';
 
         try {
           let syncSuccess = false;
@@ -552,6 +844,7 @@
           listCategories();
           listLeads();
           listOrders();
+          listLinks();
 
         } catch(e) {
           console.error('Sync failed:', e);
@@ -563,6 +856,7 @@
             listCategories();
             listLeads();
             listOrders();
+            listLinks();
           } catch(renderError) {
             console.error('Failed to render data:', renderError);
             showToast('Failed to load data', 'error');
@@ -574,6 +868,7 @@
             document.getElementById('categoriesLoading').style.display = 'none';
             document.getElementById('leadsLoading').style.display = 'none';
             document.getElementById('ordersLoading').style.display = 'none';
+            document.getElementById('linksLoading').style.display = 'none';
           }, 500); // Small delay for smooth UX
         }
       }

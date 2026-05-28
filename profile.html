@@ -96,27 +96,6 @@
           </div>
         </section>
 
-        <section class="card" id="security">
-          <div class="card__body">
-            <h3 class="title">Change Password</h3>
-            <form id="changePwdForm" class="form">
-              <div class="form__row">
-                <label for="curPwd">Current password</label>
-                <input id="curPwd" type="password" required />
-              </div>
-              <div class="form__row">
-                <label for="newPwd">New password</label>
-                <input id="newPwd" type="password" minlength="6" required />
-              </div>
-              <div class="form__row">
-                <label for="newPwd2">Confirm new password</label>
-                <input id="newPwd2" type="password" minlength="6" required />
-              </div>
-              <button type="submit" class="btn btn--primary">Update Password</button>
-              <p id="pwdMsg" class="muted" style="display:none"></p>
-            </form>
-          </div>
-        </section>
 
         <section class="card" id="orders">
           <div class="card__body">
@@ -138,18 +117,14 @@
         <a href="contact.html">Contact</a>
         <a href="#" id="privacyLink">Privacy Policy</a>
       </div>
-      <div class="footer__pay">
-        <a class="pay" href="#">Link 1</a>
-        <a class="pay" href="#">Link 2</a>
-        <a class="pay" href="#">Link 3</a>
-        <a class="pay" href="#">Link 4</a>
+      <div class="footer__pay" id="footerCustomLinks">
       </div>
       <div class="footer__copy">© 2025 Reel Pe Deal</div>
     </div>
   </footer>
 
-  <script src="assets/js/products.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js?v=2.0.0"></script>
+  <script src="assets/js/app.js?v=2.1.0"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       RPD.initHeader();

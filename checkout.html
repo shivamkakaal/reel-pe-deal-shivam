@@ -56,7 +56,45 @@
             </label>
             <label>
               <span>State</span>
-              <input id="coAddrState" type="text" placeholder="State (optional)" />
+              <input id="coAddrState" type="text" list="statelist" placeholder="State (optional)" />
+              <datalist id="statelist">
+                <option value="Andhra Pradesh"></option>
+                <option value="Arunachal Pradesh"></option>
+                <option value="Assam"></option>
+                <option value="Bihar"></option>
+                <option value="Chhattisgarh"></option>
+                <option value="Goa"></option>
+                <option value="Gujarat"></option>
+                <option value="Haryana"></option>
+                <option value="Himachal Pradesh"></option>
+                <option value="Jharkhand"></option>
+                <option value="Karnataka"></option>
+                <option value="Kerala"></option>
+                <option value="Madhya Pradesh"></option>
+                <option value="Maharashtra"></option>
+                <option value="Manipur"></option>
+                <option value="Meghalaya"></option>
+                <option value="Mizoram"></option>
+                <option value="Nagaland"></option>
+                <option value="Odisha"></option>
+                <option value="Punjab"></option>
+                <option value="Rajasthan"></option>
+                <option value="Sikkim"></option>
+                <option value="Tamil Nadu"></option>
+                <option value="Telangana"></option>
+                <option value="Tripura"></option>
+                <option value="Uttar Pradesh"></option>
+                <option value="Uttarakhand"></option>
+                <option value="West Bengal"></option>
+                <option value="Andaman and Nicobar Islands"></option>
+                <option value="Chandigarh"></option>
+                <option value="Dadra and Nagar Haveli and Daman and Diu"></option>
+                <option value="Delhi"></option>
+                <option value="Jammu and Kashmir"></option>
+                <option value="Ladakh"></option>
+                <option value="Lakshadweep"></option>
+                <option value="Puducherry"></option>
+              </datalist>
             </label>
             <label>
               <span>Pincode</span>
@@ -68,6 +106,13 @@
             </label>
           </div>
           <small class="muted">All fields are required to place the order.</small>
+        </div>
+
+        <div class="cart__wa active" id="waToggleWrap" style="margin: 12px 8px 16px;">
+          <label class="wa__label" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+            <input type="checkbox" id="coWaOptIn" checked style="width:18px;height:18px" />
+            <span>Share order details via WhatsApp</span>
+          </label>
         </div>
 
         <button id="checkoutBtn" class="btn btn--primary">Proceed to Checkout</button>
@@ -84,18 +129,14 @@
         <a href="contact.html">Contact</a>
         <a href="#" id="privacyLink">Privacy Policy</a>
       </div>
-      <div class="footer__pay">
-        <a class="pay" href="#">Link 1</a>
-        <a class="pay" href="#">Link 2</a>
-        <a class="pay" href="#">Link 3</a>
-        <a class="pay" href="#">Link 4</a>
+      <div class="footer__pay" id="footerCustomLinks">
       </div>
       <div class="footer__copy">© 2025 Reel Pe Deal</div>
     </div>
   </footer>
 
-  <script src="assets/js/products.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/products.js?v=2.0.0"></script>
+  <script src="assets/js/app.js?v=2.1.0"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       RPD.initHeader();

@@ -4,6 +4,7 @@
   "description": "A fast, static, mobile-first product discovery site with affiliate-driven navigation, optional local cart/order flow, and an Admin panel.",
   "main": "index.js",
   "scripts": {
+    "dev": "netlify dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
